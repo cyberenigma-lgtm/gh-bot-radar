@@ -4,14 +4,14 @@
 </p>
 
 <h1 align="center">GH-Bot-Radar</h1>
-<h3 align="center">Zero-False-Positive GitHub Anti-Bot &amp; 5-Day Behavioral Surveillance Engine</h3>
+<h3 align="center">False-Positive-Resistant GitHub Anti-Bot &amp; 5-Day Behavioral Surveillance Engine</h3>
 <p align="center">
-  <b>Standalone Native CLI (ANSI C99 &amp; UPL+ v2.3.0) &bull; 0% External Dependencies &bull; ~97 KB Executable &bull; WinHTTP / POSIX</b>
+  <b>Standalone Native CLI (ANSI C99 &amp; UPL+ v2.3.0) &bull; WebAssembly HUD &bull; 0% External Dependencies &bull; WinHTTP / POSIX</b>
 </p>
 
 <p align="center">
   <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-Windows%20%26%20Linux%20PASS-brightgreen.svg" alt="CI Status"/></a>
-  <a href="docs/ARCHITECTURE_AND_SCORING_SPEC.md"><img src="https://img.shields.io/badge/False%20Positives-0%25%20Verified-00E5FF.svg" alt="0% False Positives"/></a>
+  <a href="docs/ARCHITECTURE_AND_SCORING_SPEC.md"><img src="https://img.shields.io/badge/Calibration%20Suite-0%20False%20Positives%20(14%2F14)-00E5FF.svg" alt="Calibration Suite"/></a>
   <a href="docs/ARCHITECTURE_AND_SCORING_SPEC.md"><img src="https://img.shields.io/badge/Quarantine%20DB-5--Day%20Behavioral%20Engine-orange.svg" alt="5-Day Behavioral DB"/></a>
   <a href="upl_source/gh_bot_radar.upl"><img src="https://img.shields.io/badge/Powered%20by-UPL%2B%20v2.3.0%20%2F%20ANSI%20C99-blue.svg" alt="UPL+ v2.3.0"/></a>
   <a href="gh_bot_radar.c"><img src="https://img.shields.io/badge/Dependencies-0%25%20(No%20Python%20%2F%20No%20Node)-success.svg" alt="Zero Dependencies"/></a>
@@ -36,7 +36,7 @@ Open-source maintainers across GitHub are overwhelmed by automated follow-farmin
 
 **GH-Bot-Radar** replaces guesswork with **deterministic multi-factor telemetry + a 5-day behavioral state machine**:
 
-| Broken Heuristic in Legacy Scripts | Real Humans Harmed (False Positives) | How GH-Bot-Radar Solves It (0% False Positives) |
+| **Broken Heuristic in Legacy Scripts** | **Real Humans Harmed (False Positives)** | **How GH-Bot-Radar Mitigates It (Calibration-Verified)** |
 |---|---|---|
 | **Account Age (`created_at < 30d`)** | Newcomers, students, and engineers joining Open Source. | **0% age discrimination.** Account creation date is never penalized. |
 | **`public_repos == 0` alone** | Enterprise & security engineers working in private/org repos. | `0` public repos **never** triggers a flag on its own; only compounds primary bot evidence. |
@@ -103,6 +103,8 @@ build.bat
 | `gh-bot-radar --json <user>` | Single-line structured JSON output for `jq`, bots, webhooks, and dashboards. |
 | `gh-bot-radar --ci <user>` | **CI Gate:** Prints JSON and exits with code `2` **only** if `CONFIRMED_BOT (>= 75%)`, else `0`. |
 | `gh-bot-radar --self-test` | Runs the deterministic offline verification suite (`0%` false-positive regression check). |
+
+> **Scope & Limitations (Advisory Heuristic Telemetry):** Heuristic scoring is probabilistic—no static threshold can mathematically guarantee zero misclassifications on every unseen edge case on Earth. That is precisely why `gh-bot-radar` is strictly **read-only** (never blocks or bans accounts), routes borderline accounts (`35%–74%`) into a **5-day human-reviewed watchlist**, and achieves **0 false positives across its 14-case calibration suite** (`--self-test`). If you spot an edge case, please open a [Calibration Report](.github/ISSUE_TEMPLATE/false_positive_report.md).
 
 > **Tip (`5,000 req/hr`):** Export `GITHUB_TOKEN` (`export GITHUB_TOKEN=ghp_...` or `$env:GITHUB_TOKEN="ghp_..."`) to raise GitHub's unauthenticated rate limit from 60 to 5,000 requests/hour.
 

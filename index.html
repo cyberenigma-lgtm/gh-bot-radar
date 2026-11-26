@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GH-Bot-Radar · Zero-False-Positive GitHub Anti-Bot & 5-Day Engine</title>
-  <meta name="description" content="Instant client-side WebAssembly GitHub anti-bot & follow-farming radar with 0% false positives, 5-day behavioral quarantine DB, and embeddable profile badges." />
+  <title>GH-Bot-Radar · False-Positive-Resistant GitHub Anti-Bot & 5-Day Engine</title>
+  <meta name="description" content="Client-side WebAssembly GitHub anti-bot & follow-farming telemetry radar with calibration-verified human shields, 5-day behavioral quarantine DB, and embeddable profile badges." />
   <link rel="icon" href="assets/logo_gh_bot_radar.jpg" />
   <style>
     :root {
@@ -187,7 +187,7 @@
         <img src="assets/logo_gh_bot_radar.jpg" alt="GH-Bot-Radar Logo" />
         <div>
           <h1>GH-BOT-<span>RADAR</span> <small style="font-size:0.72rem;color:var(--cyan);font-weight:600">v1.1 WASM</small></h1>
-          <p id="t_subtitle">Zero-False-Positive GitHub Anti-Bot & 5-Day Behavioral Engine</p>
+          <p id="t_subtitle">False-Positive-Resistant GitHub Anti-Bot & 5-Day Behavioral Engine</p>
         </div>
       </div>
       <div class="pills">
@@ -307,10 +307,10 @@ const WL_KEY = "gh_bot_radar_watchlist_v1";
 
 const I18N = {
   en: {
-    subtitle: "Zero-False-Positive GitHub Anti-Bot & 5-Day Behavioral Engine",
-    heroTag: "100% Client-Side · Zero Server Cost · WebAssembly",
-    heroTitle: "Detect Follow-Farming & Bot Swarms Without Punishing Real Developers",
-    heroDesc: "Audit any GitHub account or scan your followers directly in your browser using our 807-byte UPL+ v2.3.0 WebAssembly engine. Borderline profiles enter a 5-day behavioral quarantine instead of blind false positives.",
+      subtitle: "False-Positive-Resistant GitHub Anti-Bot & 5-Day Behavioral Engine",
+      heroTag: "100% Client-Side · Read-Only Advisory Telemetry · WebAssembly",
+      heroTitle: "Detect Follow-Farming & Bot Swarms Without Punishing Real Developers",
+      heroDesc: "Audit any GitHub account or scan followers directly in your browser using our 807-byte C99/UPL+ WebAssembly core. Heuristic scores are advisory: borderline profiles enter a 5-day behavioral watchlist instead of blind Day-0 flags (0 false positives in our 14-case calibration suite).",
     f1: "✅ 0% Account-Age Penalty",
     f2: "🏢 Private-Repo Safe (0 repos)",
     f3: "⏱️ 5-Day Behavioral DB",
@@ -330,10 +330,10 @@ const I18N = {
     emptyWl: "No accounts currently under 5-day surveillance. Ambiguous accounts (35%–74%) or '+ Watch 5 Days' entries appear here."
   },
   es: {
-    subtitle: "Radar Anti-Bots de GitHub con 0% Falsos Positivos y Vigilancia de 5 Días",
-    heroTag: "100% en tu Navegador · Sin Servidores · WebAssembly",
-    heroTitle: "Detecta Granjas de Follows y Bots Sin Castigar a Programadores Reales",
-    heroDesc: "Audita cualquier cuenta de GitHub o escanea tus seguidores desde el navegador con nuestro núcleo WebAssembly de 807 bytes (UPL+ v2.3.0). Los perfiles dudosos pasan a vigilancia de 5 días para garantizar 0% falsos positivos.",
+      subtitle: "Radar Anti-Bots Resistente a Falsos Positivos y Vigilancia de 5 Días",
+      heroTag: "100% en tu Navegador · Telemetría Consultiva · WebAssembly",
+      heroTitle: "Detecta Granjas de Follows y Bots Sin Castigar a Programadores Reales",
+      heroDesc: "Audita cualquier cuenta de GitHub o escanea seguidores desde el navegador con nuestro núcleo WebAssembly de 807 bytes (C99/UPL+). La puntuación heurística es orientativa: los casos dudosos pasan 5 días en vigilancia antes de concluir (0 falsos positivos en nuestra suite de 14 casos).",
     f1: "✅ 0% Penalización por Antigüedad",
     f2: "🏢 Protege Repos Privados (0 repos)",
     f3: "⏱️ Base Conductual 5 Días",
@@ -801,7 +801,7 @@ function buildSvgCard(d) {
   <text x="92" y="64" fill="#FFFFFF" font-family="Segoe UI, Ubuntu, sans-serif" font-weight="700" font-size="18">@${d.login}</text>
   <rect x="92" y="76" width="215" height="24" rx="6" fill="${color}" fill-opacity="0.16" stroke="${color}"/>
   <text x="102" y="92" fill="${color}" font-family="Segoe UI, monospace" font-weight="700" font-size="12">${statusTxt} (${d.auth}%)</text>
-  <text x="92" y="122" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Followers: ${d.followers}  ·  Following: ${d.following}  ·  Bot Risk: ${d.score}%  ·  0% False Positives</text>
+  <text x="92" y="122" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Followers: ${d.followers}  ·  Following: ${d.following}  ·  Bot Risk: ${d.score}%  ·  Advisory Telemetry</text>
 </svg>`;
 }
 
