@@ -1,0 +1,9 @@
+* text=auto eol=lf
+Makefile text eol=lf
+*.c text eol=lf
+*.upl text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.bat text eol=crlf
+*.jpg binary
+*.png binary

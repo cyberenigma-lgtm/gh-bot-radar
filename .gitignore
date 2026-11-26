@@ -1,0 +1,15 @@
+# Build & Binary Artifacts
+*.o
+*.obj
+*.exe
+gh-bot-radar
+
+# Local Surveillance Databases
+gh_bot_watchlist.db
+*.watchlist.db
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+

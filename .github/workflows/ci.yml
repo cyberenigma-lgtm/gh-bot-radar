@@ -1,0 +1,29 @@
+name: GH-Bot-Radar Native CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  linux-c99:
+    name: Ubuntu Linux x86_64 (GCC C99 + Self-Test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile & Run Zero-False-Positive Suite
+        run: |
+          make
+          make test
+
+  windows-mingw:
+    name: Windows x86_64 (MinGW WinHTTP + Self-Test)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add MinGW to PATH
+        run: echo "C:\msys64\mingw64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Build & Verify Standalone Executable
+        run: cmd /c build.bat
+
