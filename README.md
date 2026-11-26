@@ -68,7 +68,8 @@ flowchart LR
 Open **[https://cyberenigma-lgtm.github.io/gh-bot-radar/](https://cyberenigma-lgtm.github.io/gh-bot-radar/)** — runs our **807-byte UPL+ `.wasm` engine** 100% client-side in your browser, stores your 5-day quarantine watchlist in `localStorage` (import/export compatible with `gh_bot_watchlist.db`), and generates a **1-click Verified Profile Badge** for your GitHub `README.md`:
 
 ```markdown
-[![GH-Bot-Radar](https://img.shields.io/badge/GH--Bot--Radar-100%25%20Authentic%20Human%20%7C%20Scan%20Followers-10b981?style=for-the-badge&logo=github)](https://cyberenigma-lgtm.github.io/gh-bot-radar/?user=YOUR_GITHUB_USERNAME)
+[![GH-Bot-Radar](https://img.shields.io/badge/GH--Bot--Radar-Verified%20Human%20%7C%20Scan%20Followers-00E5FF?style=plastic&logo=github&logoColor=white&labelColor=4b5056)](https://cyberenigma-lgtm.github.io/gh-bot-radar/?user=YOUR_GITHUB_USERNAME)
+[![GH-Bot-Radar Repo](https://img.shields.io/badge/Repo-gh--bot--radar-24292e?style=plastic&logo=github&logoColor=00E5FF)](https://github.com/cyberenigma-lgtm/gh-bot-radar)
 ```
 
 #### Option B: Run Standalone Executable (Windows x64 / Linux x64 Releases)

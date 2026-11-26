@@ -807,10 +807,11 @@ function buildSvgCard(d) {
 
 function updateBadgeGenerator(d) {
   const baseUrl = "https://cyberenigma-lgtm.github.io/gh-bot-radar/";
+  const repoUrl = "https://github.com/cyberenigma-lgtm/gh-bot-radar";
   const targetUrl = `${baseUrl}?user=${encodeURIComponent(d.login)}`;
-  const badgeColor = d.score >= 75 ? "ef4444" : d.score >= 35 ? "f59e0b" : "10b981";
-  const label = encodeURIComponent(`${d.auth}% Authentic Human | Scan Followers`);
-  const md = `[![GH-Bot-Radar](https://img.shields.io/badge/GH--Bot--Radar-${label}-${badgeColor}?style=for-the-badge&logo=github)](${targetUrl})`;
+  const badgeColor = d.score >= 75 ? "ef4444" : d.score >= 35 ? "f59e0b" : "00E5FF";
+  const statusStr = d.score >= 75 ? "Bot%20Risk%20Flag" : d.score >= 35 ? "5d%20Watchlist" : "Verified%20Human";
+  const md = `[![GH-Bot-Radar](https://img.shields.io/badge/GH--Bot--Radar-${statusStr}%20%7C%20Scan%20Followers-${badgeColor}?style=plastic&logo=github&logoColor=white&labelColor=4b5056)](${targetUrl}) [![GH-Bot-Radar Repo](https://img.shields.io/badge/Repo-gh--bot--radar-24292e?style=plastic&logo=github&logoColor=00E5FF)](${repoUrl})`;
   document.getElementById("md_snippet").textContent = md;
   document.getElementById("svg_card_preview").innerHTML = buildSvgCard(d);
 }
