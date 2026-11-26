@@ -1,0 +1,59 @@
+name: Build & Publish Official GitHub Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Linux x86_64 Binary & Self-Test
+        run: |
+          make
+          make test
+          mv gh-bot-radar gh-bot-radar-linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-binary
+          path: gh-bot-radar-linux-x64
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add MinGW to PATH
+        run: echo "C:\msys64\mingw64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Compile Windows x86_64 Binary & Self-Test
+        run: |
+          cmd /c build.bat
+          Copy-Item gh-bot-radar.exe gh-bot-radar-win64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-binary
+          path: gh-bot-radar-win64.exe
+
+  publish-release:
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+      - name: Copy WebAssembly Core
+        run: cp docs/gh_bot_radar.wasm release_assets/gh_bot_radar.wasm
+      - name: Create Official GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release_assets/gh-bot-radar-win64.exe
+            release_assets/gh-bot-radar-linux-x64
+            release_assets/gh_bot_radar.wasm

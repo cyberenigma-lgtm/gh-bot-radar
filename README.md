@@ -19,6 +19,8 @@
 </p>
 
 <p align="center">
+  <b>🌐 Live Web Radar (No Download Required):</b>
+  <a href="https://cyberenigma-lgtm.github.io/gh-bot-radar/"><b>https://cyberenigma-lgtm.github.io/gh-bot-radar/</b></a><br/>
   <b>Language / Idioma:</b> &nbsp;
   <a href="#-english--gh-bot-radar-documentation">🇬🇧 <b>English</b></a> &nbsp;|&nbsp;
   <a href="#-español--documentación-oficial-de-gh-bot-radar">🇪🇸 <b>Español</b></a>
@@ -60,9 +62,16 @@ flowchart LR
 
 ---
 
-### 3. Quick Start (Windows, Linux, macOS — Zero Dependencies)
+### 3. Quick Start (Live Web App, Profile Badge, or Native CLI — Zero Dependencies)
 
-#### Option A: Run Standalone Executable (Windows x64)
+#### Option A: Instant Browser Radar via GitHub Pages (0 Install, WebAssembly Core)
+Open **[https://cyberenigma-lgtm.github.io/gh-bot-radar/](https://cyberenigma-lgtm.github.io/gh-bot-radar/)** — runs our **807-byte UPL+ `.wasm` engine** 100% client-side in your browser, stores your 5-day quarantine watchlist in `localStorage` (import/export compatible with `gh_bot_watchlist.db`), and generates a **1-click Verified Profile Badge** for your GitHub `README.md`:
+
+```markdown
+[![GH-Bot-Radar](https://img.shields.io/badge/GH--Bot--Radar-100%25%20Authentic%20Human%20%7C%20Scan%20Followers-10b981?style=for-the-badge&logo=github)](https://cyberenigma-lgtm.github.io/gh-bot-radar/?user=YOUR_GITHUB_USERNAME)
+```
+
+#### Option B: Run Standalone Executable (Windows x64 / Linux x64 Releases)
 No Python, Node.js, `curl`, or external DLLs required—uses native Windows kernel/OS `WinHTTP` TLS:
 ```powershell
 # Double-click gh-bot-radar.exe for Interactive Console, or run via CLI:
@@ -123,9 +132,15 @@ Los mantenedores de proyectos Open Source sufren a diario oleadas de cuentas gra
 
 ---
 
-### 2. Uso Rápido (Consola Interactiva, Terminal y CI/CD)
+### 2. Uso Rápido (Web en Vivo sin Descargas, Insignia de Perfil y CLI Nativa)
 
-#### En Windows (Doble Clic o PowerShell — 0 Dependencias)
+#### Opción A: Interfaz Gráfica en Vivo por GitHub Pages (WebAssembly, 0 Instalación)
+Entra directamente en **[https://cyberenigma-lgtm.github.io/gh-bot-radar/](https://cyberenigma-lgtm.github.io/gh-bot-radar/)**:
+- Ejecuta el núcleo real **`gh_bot_radar.wasm` (807 bytes)** compilado desde UPL+/C99 directamente en tu navegador.
+- Guarda tu **cuarentena de 5 días en `localStorage`** (compatible 1:1 para importar/exportar `gh_bot_watchlist.db`).
+- Genera en **1 clic el código Markdown y la Tarjeta SVG** para añadir a tu perfil de GitHub (`?user=TU_USUARIO`).
+
+#### Opción B: En Windows (Doble Clic o PowerShell — 0 Dependencias)
 El binario `gh-bot-radar.exe` (~97 KB) usa `WinHTTP` nativo del sistema operativo sin requerir Python ni Node.js:
 - **Doble clic sobre `gh-bot-radar.exe`:** Abre la consola interactiva (`<usuario>`, `+<usuario>` para vigilar 5 días, `!lista`, `!comprobar`) y mantiene la ventana abierta.
 - **Desde PowerShell / CMD:**
