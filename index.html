@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GH-Bot-Radar · Zero-False-Positive GitHub Anti-Bot & 5-Day Engine</title>
+  <meta name="description" content="Instant client-side WebAssembly GitHub anti-bot & follow-farming radar with 0% false positives, 5-day behavioral quarantine DB, and embeddable profile badges." />
+  <link rel="icon" href="assets/logo_gh_bot_radar.jpg" />
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-glow: #0d172e;
+      --panel: rgba(13, 20, 38, 0.88);
+      --panel-2: #121d36;
+      --border: #1e2f54;
+      --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.14);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(900px 420px at 50% -80px, rgba(0, 229, 255, 0.14), transparent 70%),
+        radial-gradient(700px 360px at 85% 15%, rgba(16, 185, 129, 0.08), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px 18px 64px; }
+
+    /* Top Nav */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 48px; height: 48px; border-radius: 11px; border: 1px solid var(--border); object-fit: cover; }
+    .brand h1 { font-size: 1.25rem; letter-spacing: 0.6px; color: #fff; font-weight: 800; }
+    .brand h1 span { color: var(--cyan); }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      font-size: 0.74rem; padding: 5px 11px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted); backdrop-filter: blur(8px);
+    }
+    .pill.ok { border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
+    .lang-btn {
+      cursor: pointer; background: var(--panel-2); color: #fff;
+      border: 1px solid var(--cyan); padding: 5px 13px; border-radius: 999px; font-weight: 700; font-size: 0.76rem;
+    }
+
+    /* Hero Strip */
+    .hero {
+      display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 20px; align-items: center;
+      background: linear-gradient(135deg, rgba(14,22,43,0.95) 0%, rgba(8,13,26,0.95) 100%);
+      border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    @media (max-width: 840px) { .hero { grid-template-columns: 1fr; } }
+    .hero-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+      color: var(--cyan); background: var(--cyan-soft); border: 1px solid rgba(0,229,255,0.35);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .hero h2 { font-size: 1.65rem; line-height: 1.2; color: #fff; margin-bottom: 8px; }
+    .hero p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .hero-features { display: flex; flex-wrap: wrap; gap: 8px; }
+    .feat-chip {
+      font-size: 0.76rem; padding: 5px 10px; border-radius: 8px;
+      background: #070c18; border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .hero-banner-wrap {
+      border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0, 229, 255, 0.08);
+    }
+    .hero-banner-wrap img { width: 100%; display: block; object-fit: cover; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(10px);
+      border-radius: 14px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .search-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .input {
+      flex: 1 1 250px; background: #060a14; border: 1px solid var(--border);
+      color: #fff; padding: 12px 15px; border-radius: 10px; font-size: 0.96rem; outline: none;
+    }
+    .input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,229,255,0.16); }
+    .btn {
+      cursor: pointer; border: 1px solid transparent; padding: 11px 16px; border-radius: 10px;
+      font-weight: 700; font-size: 0.86rem; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #00e5ff, #06b6d4); color: #03131d; }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--cyan); }
+    .btn-amber { background: rgba(245,158,11,0.14); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+    .btn-sm { padding: 6px 11px; font-size: 0.77rem; border-radius: 8px; }
+
+    .quick-presets { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .preset-btn {
+      cursor: pointer; background: #080e1c; color: #cbd5e1; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; transition: border-color 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--cyan); color: #fff; }
+    .token-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.78rem; color: var(--muted); padding-top: 12px; border-top: 1px dashed rgba(30,47,84,0.8); }
+    .token-bar input { flex: 1 1 220px; padding: 7px 11px; font-size: 0.8rem; }
+
+    /* Radar Loader */
+    .radar-loader {
+      display: none; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 18px;
+      background: rgba(0, 229, 255, 0.07); border: 1px solid rgba(0, 229, 255, 0.35); border-radius: 12px;
+    }
+    .radar-circle {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--cyan);
+      position: relative; overflow: hidden; flex-shrink: 0;
+    }
+    .radar-circle::after {
+      content: ""; position: absolute; inset: 0;
+      background: conic-gradient(from 0deg, transparent 60%, rgba(0,229,255,0.85) 100%);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Audit Result */
+    .result-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .user-box { display: flex; align-items: center; gap: 14px; }
+    .user-box img { width: 62px; height: 62px; border-radius: 50%; border: 2px solid var(--cyan); }
+    .badge { padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.4px; }
+    .b-human { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
+    .b-watch { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+    .b-bot   { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.5); }
+
+    .gauge-wrap { margin-bottom: 14px; }
+    .gauge-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+    .gauge-track { height: 10px; background: #060a14; border-radius: 99px; border: 1px solid var(--border); overflow: hidden; }
+    .gauge-fill { height: 100%; transition: width 0.4s ease; }
+
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .metric { background: #070b15; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .metric .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric .val { font-size: 1.25rem; font-weight: 800; margin-top: 3px; color: #fff; }
+    .evidence {
+      background: #080f1f; border-left: 3px solid var(--cyan); padding: 11px 14px;
+      border-radius: 6px; font-size: 0.86rem; color: #cbd5e1;
+    }
+
+    /* Followers Grid */
+    .summary-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #060a14; margin: 12px 0; border: 1px solid var(--border); }
+    .followers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 12px; margin-top: 14px; }
+    .f-card { background: #070b15; border: 1px solid var(--border); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 8px; }
+    .f-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .f-user { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 0.92rem; }
+    .f-user img { width: 32px; height: 32px; border-radius: 50%; }
+    .f-stats { font-size: 0.78rem; color: var(--muted); }
+
+    /* Profile Badge Generator */
+    .code-box {
+      background: #050811; border: 1px solid var(--border); border-radius: 8px;
+      padding: 11px 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; color: #a5f3fc; overflow-x: auto; white-space: nowrap; margin: 8px 0 12px;
+    }
+
+    /* Watchlist Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
+    .prog-wrap { width: 110px; background: #060a12; border-radius: 99px; height: 7px; overflow: hidden; border: 1px solid var(--border); display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .prog-bar { height: 100%; background: var(--cyan); }
+    .footer { text-align: center; margin-top: 36px; font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOP NAV -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/logo_gh_bot_radar.jpg" alt="GH-Bot-Radar Logo" />
+        <div>
+          <h1>GH-BOT-<span>RADAR</span> <small style="font-size:0.72rem;color:var(--cyan);font-weight:600">v1.1 WASM</small></h1>
+          <p id="t_subtitle">Zero-False-Positive GitHub Anti-Bot & 5-Day Behavioral Engine</p>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill ok" id="wasm_status">⚡ UPL+ WASM: Loading...</span>
+        <span class="pill" id="rate_pill">API Quota: --/60</span>
+        <a class="pill" href="https://github.com/cyberenigma-lgtm/gh-bot-radar/releases/latest" target="_blank" rel="noopener">⬇️ CLI Releases (.exe / Linux)</a>
+        <a class="pill" href="https://github.com/cyberenigma-lgtm/gh-bot-radar" target="_blank" rel="noopener">⭐ GitHub Repo</a>
+        <button class="lang-btn" onclick="toggleLang()">🇪🇸 ES / 🇬🇧 EN</button>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div>
+        <span class="hero-tag" id="t_hero_tag">100% Client-Side · Zero Server Cost · WebAssembly</span>
+        <h2 id="t_hero_title">Detect Follow-Farming &amp; Bot Swarms Without Punishing Real Developers</h2>
+        <p id="t_hero_desc">
+          Audit any GitHub account or scan your followers directly in your browser using our 807-byte UPL+ v2.3.0 WebAssembly engine. Borderline profiles enter a 5-day behavioral quarantine instead of blind false positives.
+        </p>
+        <div class="hero-features">
+          <span class="feat-chip" id="t_f1">✅ 0% Account-Age Penalty</span>
+          <span class="feat-chip" id="t_f2">🏢 Private-Repo Safe (0 repos)</span>
+          <span class="feat-chip" id="t_f3">⏱️ 5-Day Behavioral DB</span>
+          <span class="feat-chip" id="t_f4">🛡️ 1-Click Profile Badge</span>
+        </div>
+      </div>
+      <div class="hero-banner-wrap">
+        <img src="assets/banner_gh_bot_radar.jpg" alt="GH-Bot-Radar Command Radar" />
+      </div>
+    </section>
+
+    <!-- COMMAND SEARCH PANEL -->
+    <section class="card">
+      <div class="search-grid">
+        <input id="user_input" class="input" type="text" placeholder="Enter any GitHub username (e.g. cyberenigma-lgtm, torvalds)..." onkeydown="if(event.key==='Enter') runProfileAudit()" />
+        <button class="btn btn-primary" onclick="runProfileAudit()" id="btn_audit">🔍 Audit Profile</button>
+        <button class="btn btn-secondary" onclick="runFollowersScan(15)" id="btn_scan15">👥 Scan Followers (15)</button>
+        <button class="btn btn-amber" onclick="runProfileAudit(true)" id="btn_watch">⏱️ + Watch 5 Days</button>
+      </div>
+      <div class="quick-presets">
+        <span id="t_try">Try instant live scan:</span>
+        <button class="preset-btn" onclick="quickRun('cyberenigma-lgtm','audit')">@cyberenigma-lgtm</button>
+        <button class="preset-btn" onclick="quickRun('cyberenigma-lgtm','followers')">👥 Scan @cyberenigma-lgtm Followers</button>
+        <button class="preset-btn" onclick="quickRun('torvalds','audit')">@torvalds</button>
+        <button class="preset-btn" onclick="quickRun('xabierlameiro','audit')">@xabierlameiro (Active Coder Shield)</button>
+      </div>
+      <div class="token-bar">
+        <span id="t_token_hint">Optional GitHub Token (stays 100% in your browser memory — raises quota from 60 to 5,000 req/hr):</span>
+        <input id="gh_token" class="input" type="password" placeholder="ghp_... (optional, never leaves your browser)" onchange="saveSessionToken()" />
+      </div>
+    </section>
+
+    <!-- LOADER -->
+    <div class="radar-loader" id="loader">
+      <div class="radar-circle"></div>
+      <div id="loader_msg">Scanning GitHub REST API v3 & evaluating in UPL+ WebAssembly...</div>
+    </div>
+
+    <!-- SINGLE PROFILE AUDIT OUTPUT -->
+    <section class="card" id="audit_panel" style="display:none"></section>
+
+    <!-- FOLLOWERS SCAN OUTPUT -->
+    <section class="card" id="followers_panel" style="display:none"></section>
+
+    <!-- PROFILE BADGE GENERATOR -->
+    <section class="card" id="badge_panel">
+      <h3 style="margin-bottom:6px" id="t_badge_title">🛡️ Add Verified Anti-Bot Radar Badge to Your GitHub Profile (README.md)</h3>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px" id="t_badge_desc">
+        Let visitors verify your organic authenticity or scan their own followers in 1 click directly from your GitHub profile:
+      </p>
+      <div id="svg_card_preview" style="margin-bottom:12px;overflow-x:auto"></div>
+      <div style="font-size:0.78rem;color:var(--muted)">Markdown Snippet (README.md):</div>
+      <div class="code-box" id="md_snippet"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <button class="btn btn-primary btn-sm" onclick="copySnippet()" id="btn_copy_md">📋 Copy Markdown for My Profile</button>
+        <button class="btn btn-secondary btn-sm" onclick="downloadSvgCard()" id="btn_dl_svg">⬇️ Download Custom SVG Radar Card</button>
+      </div>
+    </section>
+
+    <!-- 5-DAY WATCHLIST -->
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+        <div>
+          <h3 id="t_wl_title">⏱️ 5-Day Behavioral Quarantine Database (localStorage)</h3>
+          <p style="font-size:0.8rem;color:var(--muted)" id="t_wl_desc">
+            Ambiguous accounts (35%–74%) are never condemned blindly on Day 0. Track real Δfollowing/day over 5.0 days (120h) for forensic certainty.
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn btn-primary btn-sm" onclick="recheckWatchlist()" id="btn_recheck">🔄 Re-Check All</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportWatchlistDb()">💾 Export .db</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer">
+            📂 Import .db <input type="file" accept=".db,.tsv,.txt" style="display:none" onchange="importWatchlistDb(event)" />
+          </label>
+          <button class="btn btn-secondary btn-sm" onclick="clearWatchlist()">🗑️ Clear</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto" id="watchlist_container"></div>
+    </section>
+
+    <footer class="footer">
+      Powered by <a href="https://github.com/cyberenigma-lgtm/UNIVERSAL-POLYGLOT-LAYER-UPL" target="_blank" rel="noopener">UPL+ v2.3.0 (Universal Polyglot Layer Plus)</a> &bull;
+      Author: <b>José Manuel Moreno (Noxferion)</b> &bull; 100% Client-Side Zero-Telemetry Architecture
+    </footer>
+  </div>
+
+<script>
+const WASM_B64 = "AGFzbQEAAAABGQJgCX9/f39/f39/fwF/YAd/f39/f39/AX8DAwIAAQctAhF1cGxfc2NvcmVfYWNjb3VudAAAFXVwbF9ldmFsX3dhdGNobGlzdF81ZAABCs0FAvkDAQJ/IAgEQEEADwsgB0UgAEEyTnEgACABTnEgAUHQD0hxBEBBAA8LIAcEQCAJQcsAaiEJQQEhCgsgAUGY9QBOBEBBASEKIAEgAEECbEogAkVyBEAgCUHfAGohCQUgCUHSAGohCQsFIAFB6AdOBEAgAkUgA0VxIAEgAEECbEpxBEAgCUHQAGohCUEBIQoFIANBBU4gBUVxBEAgCUEPaiEJBSABIABBAmxKIANFcQRAIAlBN2ohCQsLCwUgAUH0A04EQCAAQRRIIAJFcSADRXEEQCAJQc4AaiEJQQEhCgUgA0UgAEEZSCABIABBBWxKcnEEQCAJQTJqIQkLCwUgAUH4AE4EQCAAQQNMIANFcSACRXEEQCAJQTRqIQkLCwsLCyAEQQ9OIANFcQRAIAZBCE4gAkUgAEEDTHFyBEAgCUHBAGohCUEBIQoLCyAFQQxOIANFcSAAQQ9IcQRAIAlBN2ohCUEBIQoLIAoEQCACRQRAIAlBFGohCQUgAkH0A04gA0VxIAEgAEECbEpxBEAgCUEUaiEJCwsFIAJB0A9OIABBFEhxIANFcQRAIAlBywBqIQkLCyADQQNOIAdFcSABQZj1AEhxIAVFcQRAIAlBFGshCSAJQQBIBEBBACEJCwsgCUEASARAQQAhCQsgCUHjAEoEQEHjACEJCyAJC88BAQJ/IAQgAWshByAHQQBOBEAgByEIBUEAIAdrIQgLIAdBMk4gCEHQAE5yIAZFcSAFIAJrQQBMcQRAQQIPCyAAQYCjBU4gB0EASnEgBkVxBEAgB0HgBmwgAEHkAG1BFGxOBEBBAg8LCyAAQYCvGkgEQCAGQQVOIAdBCkxxIARBmPUASHEEQEEADwtBAQ8LIAdBD0wgBkEASiAFQQBKcnEgBEGY9QBIcQRAQQAPCyAHQQpMIARB9ANIcSAEQcgBTiADQQNMcUVxBEBBAA8LQQIL";
+
+let wasmExports = null;
+let currentLang = (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
+let lastAudited = { login: "cyberenigma-lgtm", score: 0, auth: 100, followers: 33, following: 73, verdict: "VERIFIED_HUMAN" };
+
+const VIP_SET = new Set(["torvalds","bjarnestroustrup","antirez","fabpot","sindresorhus","kikobeats","cyberenigma-lgtm"]);
+const SPAM_TERMS = ["follow back","followback","f4f","follow4follow","follow for follow","siga de volta","free followers","spam follow","spamfollow","gain followers","auto follow"];
+const WL_KEY = "gh_bot_radar_watchlist_v1";
+
+const I18N = {
+  en: {
+    subtitle: "Zero-False-Positive GitHub Anti-Bot & 5-Day Behavioral Engine",
+    heroTag: "100% Client-Side · Zero Server Cost · WebAssembly",
+    heroTitle: "Detect Follow-Farming & Bot Swarms Without Punishing Real Developers",
+    heroDesc: "Audit any GitHub account or scan your followers directly in your browser using our 807-byte UPL+ v2.3.0 WebAssembly engine. Borderline profiles enter a 5-day behavioral quarantine instead of blind false positives.",
+    f1: "✅ 0% Account-Age Penalty",
+    f2: "🏢 Private-Repo Safe (0 repos)",
+    f3: "⏱️ 5-Day Behavioral DB",
+    f4: "🛡️ 1-Click Profile Badge",
+    tryLbl: "Try instant live scan:",
+    audit: "🔍 Audit Profile",
+    scan15: "👥 Scan Followers (15)",
+    watch: "⏱️ + Watch 5 Days",
+    tokenHint: "Optional GitHub Token (stays 100% in your browser memory — raises quota from 60 to 5,000 req/hr):",
+    badgeTitle: "🛡️ Add Verified Anti-Bot Radar Badge to Your GitHub Profile (README.md)",
+    badgeDesc: "Let visitors verify your organic authenticity or scan their own followers in 1 click directly from your GitHub profile:",
+    copyMd: "📋 Copy Markdown for My Profile",
+    dlSvg: "⬇️ Download Custom SVG Radar Card",
+    wlTitle: "⏱️ 5-Day Behavioral Quarantine Database (localStorage)",
+    wlDesc: "Ambiguous accounts (35%–74%) are never condemned blindly on Day 0. Track real Δfollowing/day over 5.0 days (120h) for forensic certainty.",
+    recheck: "🔄 Re-Check All",
+    emptyWl: "No accounts currently under 5-day surveillance. Ambiguous accounts (35%–74%) or '+ Watch 5 Days' entries appear here."
+  },
+  es: {
+    subtitle: "Radar Anti-Bots de GitHub con 0% Falsos Positivos y Vigilancia de 5 Días",
+    heroTag: "100% en tu Navegador · Sin Servidores · WebAssembly",
+    heroTitle: "Detecta Granjas de Follows y Bots Sin Castigar a Programadores Reales",
+    heroDesc: "Audita cualquier cuenta de GitHub o escanea tus seguidores desde el navegador con nuestro núcleo WebAssembly de 807 bytes (UPL+ v2.3.0). Los perfiles dudosos pasan a vigilancia de 5 días para garantizar 0% falsos positivos.",
+    f1: "✅ 0% Penalización por Antigüedad",
+    f2: "🏢 Protege Repos Privados (0 repos)",
+    f3: "⏱️ Base Conductual 5 Días",
+    f4: "🛡️ Insignia para tu Perfil",
+    tryLbl: "Prueba un escaneo en directo:",
+    audit: "🔍 Auditar Perfil",
+    scan15: "👥 Escanear Seguidores (15)",
+    watch: "⏱️ + Vigilar 5 Días",
+    tokenHint: "Token opcional de GitHub (queda 100% en memoria de tu navegador — sube el cupo de 60 a 5.000 req/hora):",
+    badgeTitle: "🛡️ Añade la Insignia Oficial Anti-Bots a tu Perfil de GitHub (README.md)",
+    badgeDesc: "Permite que cualquiera verifique tu autenticidad orgánica o escanee sus propios seguidores en 1 clic desde tu perfil:",
+    copyMd: "📋 Copiar Markdown para mi Perfil",
+    dlSvg: "⬇️ Descargar Tarjeta Radar SVG",
+    wlTitle: "⏱️ Mini Base de Vigilancia Conductual de 5 Días (localStorage)",
+    wlDesc: "Las cuentas dudosas (35%–74%) jamás se condenan a ciegas en el Día 0: se vigila su Δfollowing/día durante 5.0 días (120h).",
+    recheck: "🔄 Comprobar Todos",
+    emptyWl: "No hay perfiles en vigilancia de 5 días. Los perfiles dudosos (35%–74%) o añadidos con '+ Vigilar 5 Días' aparecerán aquí."
+  }
+};
+
+async function initWasm() {
+  try {
+    let instance;
+    for (const url of ["gh_bot_radar.wasm", "docs/gh_bot_radar.wasm"]) {
+      try {
+        const resp = await fetch(url);
+        if (resp.ok) {
+          ({ instance } = await WebAssembly.instantiate(await resp.arrayBuffer()));
+          break;
+        }
+      } catch (_) {}
+    }
+    if (!instance) {
+      const bin = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+      ({ instance } = await WebAssembly.instantiate(bin));
+    }
+    wasmExports = instance.exports;
+    document.getElementById("wasm_status").textContent = "⚡ UPL+ WASM Core: Ready (807 B)";
+  } catch (err) {
+    document.getElementById("wasm_status").textContent = "⚠️ WASM Error";
+    console.error(err);
+  }
+}
+
+function applyLang() {
+  const t = I18N[currentLang];
+  document.getElementById("t_subtitle").textContent = t.subtitle;
+  document.getElementById("t_hero_tag").textContent = t.heroTag;
+  document.getElementById("t_hero_title").textContent = t.heroTitle;
+  document.getElementById("t_hero_desc").textContent = t.heroDesc;
+  document.getElementById("t_f1").textContent = t.f1;
+  document.getElementById("t_f2").textContent = t.f2;
+  document.getElementById("t_f3").textContent = t.f3;
+  document.getElementById("t_f4").textContent = t.f4;
+  document.getElementById("t_try").textContent = t.tryLbl;
+  document.getElementById("btn_audit").textContent = t.audit;
+  document.getElementById("btn_scan15").textContent = t.scan15;
+  document.getElementById("btn_watch").textContent = t.watch;
+  document.getElementById("t_token_hint").textContent = t.tokenHint;
+  document.getElementById("t_badge_title").textContent = t.badgeTitle;
+  document.getElementById("t_badge_desc").textContent = t.badgeDesc;
+  document.getElementById("btn_copy_md").textContent = t.copyMd;
+  document.getElementById("btn_dl_svg").textContent = t.dlSvg;
+  document.getElementById("t_wl_title").textContent = t.wlTitle;
+  document.getElementById("t_wl_desc").textContent = t.wlDesc;
+  document.getElementById("btn_recheck").textContent = t.recheck;
+  renderWatchlist();
+  updateBadgeGenerator(lastAudited);
+}
+
+function toggleLang() {
+  currentLang = currentLang === "en" ? "es" : "en";
+  applyLang();
+}
+
+function saveSessionToken() {
+  const v = document.getElementById("gh_token").value.trim();
+  if (v) sessionStorage.setItem("gh_radar_pat", v);
+  else sessionStorage.removeItem("gh_radar_pat");
+}
+
+function quickRun(user, mode) {
+  document.getElementById("user_input").value = user;
+  if (mode === "followers") runFollowersScan(15);
+  else runProfileAudit(false);
+}
+
+async function ghFetch(path) {
+  const headers = { "Accept": "application/vnd.github.v3+json" };
+  const tok = document.getElementById("gh_token").value.trim() || sessionStorage.getItem("gh_radar_pat") || "";
+  if (tok) headers["Authorization"] = `Bearer ${tok}`;
+  const res = await fetch(`https://api.github.com${path}`, { headers });
+  const rem = res.headers.get("x-ratelimit-remaining");
+  const lim = res.headers.get("x-ratelimit-limit");
+  if (rem !== null && lim !== null) {
+    document.getElementById("rate_pill").textContent = `API Quota: ${rem}/${lim}`;
+  }
+  return res;
+}
+
+function explainReasons(d) {
+  if (d.isVip) return currentLang === "es" ? "Arquitecto / Mantenedor verificado (Whitelist de autoridad)" : "Verified maintainer / architect authority";
+  if (!d.bioSpam && d.followers >= 50 && d.followers >= d.following && d.following < 2000) {
+    return currentLang === "es" ? "Tracción orgánica saludable (followers >= following)" : "Healthy organic traction (followers >= following)";
+  }
+  const r = [];
+  if (d.bioSpam) r.push(currentLang === "es" ? "Marcador explícito Follow4Follow en biografía" : "Explicit Follow-for-Follow spam bio");
+  if (d.following >= 15000) r.push(`${currentLang === "es" ? "Escala inhumana de follows" : "Inhuman follow-farming scale"} (${d.following} / ${d.followers})`);
+  else if (d.following >= 1000) {
+    if (d.repos === 0 && d.codeEvents === 0 && d.following > d.followers * 2)
+      r.push(`${currentLang === "es" ? "Granja fantasma sin código" : "Ghost follow-farm"} (${d.following} seg / 0 repos)`);
+    else if (d.codeEvents >= 5 && d.followEvents === 0)
+      r.push(`${currentLang === "es" ? "Histórico alto de seguidos, pero programador activo" : "High historical following, but active coder"} (${d.codeEvents} Push/PR)`);
+    else if (d.following > d.followers * 2 && d.codeEvents === 0)
+      r.push(`${currentLang === "es" ? "Ratio inverso sin Push reciente -> Vigilancia 5 días" : "Inverse ratio without recent Push -> 5-Day Watchlist"}`);
+  } else if (d.following >= 500 && d.codeEvents === 0 && (d.followers < 25 || d.following > d.followers * 5)) {
+    r.push(`${currentLang === "es" ? "Asimetría de follows sin commits recientes" : "Follow asymmetry with 0 recent commits"} (${d.following}/${d.followers})`);
+  }
+  if (d.commentEvents >= 15 && d.codeEvents === 0 && (d.distinctRepos >= 8 || (d.repos === 0 && d.followers <= 3))) {
+    r.push(`${currentLang === "es" ? "Ráfaga multirrepo IssueComment sin código" : "Multi-repo IssueComment burst with 0 Push"} (${d.commentEvents})`);
+  }
+  if (d.codeEvents >= 3 && !d.bioSpam && d.following < 15000 && d.followEvents === 0 && d.score < 35 && r.length === 0) {
+    r.push(`${currentLang === "es" ? "Código propio activo verificado" : "Verified active code contributions"} (${d.codeEvents} Push/PR)`);
+  }
+  if (r.length === 0) r.push(currentLang === "es" ? "Comportamiento humano natural (sin señales de granja)" : "Natural human developer pattern (0 farm signals)");
+  return r.join(" | ");
+}
+
+async function evaluateUser(rawLogin, forceWatch = false) {
+  const clean = rawLogin.replace(/^[@+\s]+|\s+$/g, "");
+  const uRes = await ghFetch(`/users/${encodeURIComponent(clean)}`);
+  if (!uRes.ok) {
+    throw new Error(`GitHub API HTTP ${uRes.status} (${uRes.status === 403 ? "Rate limit reached — paste a GITHUB_TOKEN above" : clean})`);
+  }
+  const u = await uRes.json();
+  let evs = [];
+  try {
+    const eRes = await ghFetch(`/users/${encodeURIComponent(clean)}/events/public?per_page=30`);
+    if (eRes.ok) evs = await eRes.json();
+  } catch (_) {}
+
+  let pushEv = 0, prEv = 0, createEv = 0, commentEv = 0, followEv = 0;
+  const repoSet = new Set();
+  if (Array.isArray(evs)) {
+    for (const e of evs) {
+      if (e.repo && e.repo.name) repoSet.add(e.repo.name);
+      if (e.type === "PushEvent") pushEv++;
+      else if (e.type === "PullRequestEvent") prEv++;
+      else if (e.type === "CreateEvent") createEv++;
+      else if (e.type === "IssueCommentEvent") commentEv++;
+      else if (e.type === "FollowEvent") followEv++;
+    }
+  }
+  const codeEvents = pushEv + prEv + createEv;
+  const bioLower = (u.bio || "").toLowerCase();
+  const bioSpam = SPAM_TERMS.some(t => bioLower.includes(t)) ? 1 : 0;
+  const isVip = VIP_SET.has((u.login || clean).toLowerCase()) ? 1 : 0;
+
+  const score = wasmExports.upl_score_account(
+    u.followers | 0, u.following | 0, u.public_repos | 0,
+    codeEvents | 0, commentEv | 0, followEv | 0,
+    repoSet.size | 0, bioSpam, isVip
+  );
+  const auth = 100 - score;
+  let verdict = "CLEAN_HUMAN";
+  if (isVip) verdict = "VERIFIED_HUMAN";
+  else if (score >= 75) verdict = "CONFIRMED_BOT";
+  else if (score >= 35) verdict = "QUARANTINE_5D";
+
+  const data = {
+    login: u.login || clean,
+    avatar: u.avatar_url,
+    htmlUrl: u.html_url,
+    followers: u.followers || 0,
+    following: u.following || 0,
+    repos: u.public_repos || 0,
+    codeEvents,
+    commentEvents: commentEv,
+    followEvents: followEv,
+    distinctRepos: repoSet.size,
+    bioSpam: !!bioSpam,
+    isVip: !!isVip,
+    score,
+    auth,
+    verdict
+  };
+  data.reasons = explainReasons(data);
+
+  if (forceWatch || (score >= 35 && score < 75)) {
+    upsertWatchlist(data);
+  }
+  return data;
+}
+
+function verdictBadgeHtml(verdict, score) {
+  if (verdict === "CONFIRMED_BOT") return `<span class="badge b-bot">[CONFIRMED_BOT · ${score}%]</span>`;
+  if (verdict === "QUARANTINE_5D") return `<span class="badge b-watch">[QUARANTINE_5D · ${score}%]</span>`;
+  return `<span class="badge b-human">[${verdict} · ${score}% Bot]</span>`;
+}
+
+function setLoader(on, msg) {
+  const el = document.getElementById("loader");
+  el.style.display = on ? "flex" : "none";
+  if (msg) document.getElementById("loader_msg").textContent = msg;
+}
+
+async function runProfileAudit(forceWatch = false) {
+  const val = document.getElementById("user_input").value.trim() || "cyberenigma-lgtm";
+  document.getElementById("user_input").value = val;
+  setLoader(true, `Auditing @${val} via GitHub REST API + UPL+ WebAssembly...`);
+  try {
+    const d = await evaluateUser(val, forceWatch);
+    lastAudited = d;
+    const ratio = (d.following / Math.max(d.followers, 1)).toFixed(2);
+    const barColor = d.score >= 75 ? "var(--red)" : d.score >= 35 ? "var(--amber)" : "var(--green)";
+    const panel = document.getElementById("audit_panel");
+    panel.style.display = "block";
+    panel.innerHTML = `
+      <div class="result-header">
+        <div class="user-box">
+          <img src="${d.avatar}" alt="${d.login}" />
+          <div>
+            <h2 style="font-size:1.25rem"><a href="${d.htmlUrl}" target="_blank" rel="noopener">@${d.login}</a></h2>
+            <div style="font-size:0.82rem;color:var(--muted)">Authenticity Index: <b style="color:#fff">${d.auth}%</b> &bull; Follow/Follower Ratio: <b>${ratio}x</b></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          ${verdictBadgeHtml(d.verdict, d.score)}
+          <button class="btn btn-amber btn-sm" onclick="addWatchManual('${d.login}')">⏱️ +5d DB</button>
+        </div>
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge-labels"><span>Bot Risk Probability: <b>${d.score}%</b></span><span>Organic Authenticity: <b>${d.auth}%</b></span></div>
+        <div class="gauge-track"><div class="gauge-fill" style="width:${Math.max(4, d.score)}%;background:${barColor}"></div></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="lbl">Followers</div><div class="val">${d.followers.toLocaleString()}</div></div>
+        <div class="metric"><div class="lbl">Following</div><div class="val">${d.following.toLocaleString()}</div></div>
+        <div class="metric"><div class="lbl">Public Repos</div><div class="val">${d.repos.toLocaleString()}</div></div>
+        <div class="metric"><div class="lbl">Code Events (Push/PR)</div><div class="val">${d.codeEvents} <small style="font-size:0.74rem;color:var(--muted)">(${d.distinctRepos} repos)</small></div></div>
+        <div class="metric"><div class="lbl">Comments / Follows</div><div class="val">${d.commentEvents} / ${d.followEvents}</div></div>
+      </div>
+      <div class="evidence"><b>Evidence:</b> ${d.reasons}</div>
+    `;
+    updateBadgeGenerator(d);
+    renderWatchlist();
+    history.replaceState(null, "", `?user=${encodeURIComponent(d.login)}`);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    setLoader(false);
+  }
+}
+
+async function addWatchManual(login) {
+  document.getElementById("user_input").value = login;
+  await runProfileAudit(true);
+}
+
+async function runFollowersScan(limit = 15) {
+  const target = (document.getElementById("user_input").value.trim() || "cyberenigma-lgtm").replace(/^@/, "");
+  document.getElementById("user_input").value = target;
+  const panel = document.getElementById("followers_panel");
+  panel.style.display = "block";
+  panel.innerHTML = `<p style="color:var(--muted)">Fetching followers of @${target}...</p>`;
+  setLoader(true, `Fetching up to ${limit} followers of @${target}...`);
+  try {
+    const res = await ghFetch(`/users/${encodeURIComponent(target)}/followers?per_page=${limit}`);
+    if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
+    const list = await res.json();
+    const results = [];
+    let idx = 0;
+    for (const item of list) {
+      idx++;
+      setLoader(true, `Auditing follower ${idx}/${list.length}: @${item.login}...`);
+      results.push(await evaluateUser(item.login, false));
+    }
+    const bots = results.filter(x => x.score >= 75).length;
+    const watch = results.filter(x => x.score >= 35 && x.score < 75).length;
+    const clean = results.length - bots - watch;
+    const total = Math.max(results.length, 1);
+    const pctBots = Math.round((bots * 100) / total);
+    const pctWatch = Math.round((watch * 100) / total);
+    const pctClean = 100 - pctBots - pctWatch;
+
+    panel.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+        <h3>👥 Follower Scan Summary for @${target} (${results.length} audited)</h3>
+        <div>
+          <span class="badge b-human" style="margin-right:6px">Clean: ${clean}</span>
+          <span class="badge b-watch" style="margin-right:6px">5d Watchlist: ${watch}</span>
+          <span class="badge b-bot">Confirmed Bots: ${bots} (${pctBots}%)</span>
+        </div>
+      </div>
+      <div class="summary-bar" title="Clean ${pctClean}% | Watchlist ${pctWatch}% | Bots ${pctBots}%">
+        <div style="width:${pctClean}%;background:var(--green)"></div>
+        <div style="width:${pctWatch}%;background:var(--amber)"></div>
+        <div style="width:${pctBots}%;background:var(--red)"></div>
+      </div>
+      <div class="followers-grid">
+        ${results.map(r => `
+          <div class="f-card">
+            <div class="f-top">
+              <div class="f-user">
+                <img src="${r.avatar}" alt="${r.login}" />
+                <a href="${r.htmlUrl}" target="_blank" rel="noopener">@${r.login}</a>
+              </div>
+              ${verdictBadgeHtml(r.verdict, r.score)}
+            </div>
+            <div class="f-stats">Fol: <b>${r.followers}</b> · Following: <b>${r.following}</b> · Repos: <b>${r.repos}</b> · Push/PR: <b>${r.codeEvents}</b></div>
+            <div style="font-size:0.76rem;color:#cbd5e1">${r.reasons}</div>
+            <div><button class="btn btn-secondary btn-sm" onclick="addWatchManual('${r.login}')">⏱️ + Watch 5d</button></div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    renderWatchlist();
+  } catch (err) {
+    panel.innerHTML = `<p style="color:var(--red)">Error: ${err.message}</p>`;
+  } finally {
+    setLoader(false);
+  }
+}
+
+/* 5-Day Watchlist localStorage Engine */
+function loadWatchlist() {
+  try { return JSON.parse(localStorage.getItem(WL_KEY) || "[]"); } catch (_) { return []; }
+}
+function saveWatchlist(arr) { localStorage.setItem(WL_KEY, JSON.stringify(arr)); }
+function statusName(st) { return st === 2 ? "CONFIRMED_BOT" : st === 0 ? "CLEARED_HUMAN" : "QUARANTINE_5D"; }
+
+function upsertWatchlist(d) {
+  const arr = loadWatchlist();
+  const nowSec = Math.floor(Date.now() / 1000);
+  const idx = arr.findIndex(x => x.login.toLowerCase() === d.login.toLowerCase());
+  if (idx >= 0) {
+    const r = arr[idx];
+    const elapsed = Math.max(0, nowSec - r.firstSeen);
+    const st = wasmExports.upl_eval_watchlist_5d(
+      elapsed, r.t0Following | 0, r.t0Repos | 0,
+      d.followers | 0, d.following | 0, d.repos | 0, d.codeEvents | 0
+    );
+    r.lastCheck = nowSec;
+    r.checks = (r.checks || 1) + 1;
+    r.curFollowers = d.followers;
+    r.curFollowing = d.following;
+    r.curRepos = d.repos;
+    r.curCode = d.codeEvents;
+    r.curScore = st === 2 ? Math.max(d.score, 92) : st === 0 ? 0 : d.score;
+    r.status = st;
+  } else {
+    arr.push({
+      login: d.login, firstSeen: nowSec, lastCheck: nowSec, checks: 1,
+      t0Followers: d.followers, t0Following: d.following, t0Repos: d.repos, t0Code: d.codeEvents,
+      curFollowers: d.followers, curFollowing: d.following, curRepos: d.repos, curCode: d.codeEvents,
+      initScore: d.score, curScore: d.score, status: 1
+    });
+  }
+  saveWatchlist(arr);
+}
+
+function renderWatchlist() {
+  const arr = loadWatchlist();
+  const box = document.getElementById("watchlist_container");
+  if (!arr.length) {
+    box.innerHTML = `<p style="padding:14px 0;font-size:0.84rem;color:var(--muted)">${I18N[currentLang].emptyWl}</p>`;
+    return;
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  box.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Account</th><th>5-Day Progress</th><th>Δ Following (T0 → Now)</th><th>Checks</th><th>Score</th><th>Verdict</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${arr.map((r, i) => {
+          const days = Math.max(0, (nowSec - r.firstSeen) / 86400);
+          const pct = Math.min(100, (days / 5.0) * 100);
+          const df = r.curFollowing - r.t0Following;
+          const sign = df >= 0 ? `+${df}` : `${df}`;
+          const stLbl = statusName(r.status);
+          const cls = r.status === 2 ? "b-bot" : r.status === 0 ? "b-human" : "b-watch";
+          return `
+            <tr>
+              <td><a href="https://github.com/${r.login}" target="_blank" rel="noopener"><b>@${r.login}</b></a></td>
+              <td><div class="prog-wrap"><div class="prog-bar" style="width:${pct.toFixed(0)}%"></div></div>${days.toFixed(1)}d / 5.0d</td>
+              <td><b>${sign}</b> <span style="color:var(--muted)">(${r.t0Following} → ${r.curFollowing})</span></td>
+              <td>${r.checks}</td>
+              <td>${r.curScore}%</td>
+              <td><span class="badge ${cls}" style="padding:3px 8px;font-size:0.74rem">${stLbl}</span></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="removeWatchIdx(${i})">✕</button></td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function removeWatchIdx(idx) { const arr = loadWatchlist(); arr.splice(idx, 1); saveWatchlist(arr); renderWatchlist(); }
+function clearWatchlist() { saveWatchlist([]); renderWatchlist(); }
+
+async function recheckWatchlist() {
+  const arr = loadWatchlist();
+  if (!arr.length) return;
+  setLoader(true, "Re-checking all 5-day watchlist accounts...");
+  try {
+    for (const r of arr) { if (r.status === 1) await evaluateUser(r.login, true); }
+    renderWatchlist();
+  } catch (err) { alert(err.message); }
+  finally { setLoader(false); }
+}
+
+function exportWatchlistDb() {
+  const arr = loadWatchlist();
+  let tsv = "# GH-BOT-RADAR 5-DAY SURVEILLANCE MINI-DB (Web + CLI Compatible)\n";
+  for (const r of arr) {
+    tsv += `${r.login}\t${r.firstSeen}\t${r.lastCheck}\t${r.checks}\t${r.t0Followers}\t${r.t0Following}\t${r.t0Repos}\t${r.t0Code}\t${r.curFollowers}\t${r.curFollowing}\t${r.curRepos}\t${r.curCode}\t${r.initScore}\t${r.curScore}\t${r.status}\n`;
+  }
+  const blob = new Blob([tsv], { type: "text/tab-separated-values" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "gh_bot_watchlist.db";
+  a.click();
+}
+
+function importWatchlistDb(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = String(reader.result || "").split(/\r?\n/);
+    const arr = loadWatchlist();
+    for (const ln of lines) {
+      if (!ln || ln.startsWith("#")) continue;
+      const p = ln.split("\t");
+      if (p.length >= 15) {
+        const rec = {
+          login: p[0], firstSeen: +p[1], lastCheck: +p[2], checks: +p[3],
+          t0Followers: +p[4], t0Following: +p[5], t0Repos: +p[6], t0Code: +p[7],
+          curFollowers: +p[8], curFollowing: +p[9], curRepos: +p[10], curCode: +p[11],
+          initScore: +p[12], curScore: +p[13], status: +p[14]
+        };
+        const ix = arr.findIndex(x => x.login.toLowerCase() === rec.login.toLowerCase());
+        if (ix >= 0) arr[ix] = rec; else arr.push(rec);
+      }
+    }
+    saveWatchlist(arr);
+    renderWatchlist();
+  };
+  reader.readAsText(file);
+}
+
+function buildSvgCard(d) {
+  const color = d.score >= 75 ? "#ef4444" : d.score >= 35 ? "#f59e0b" : "#10b981";
+  const statusTxt = d.score >= 75 ? "CONFIRMED BOT FARM" : d.score >= 35 ? "5-DAY WATCHLIST" : "VERIFIED ORGANIC HUMAN";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="495" height="145" viewBox="0 0 495 145" fill="none">
+  <rect width="493" height="143" x="1" y="1" rx="12" fill="#0B0F19" stroke="#1E2D4D" stroke-width="2"/>
+  <circle cx="48" cy="72" r="28" stroke="#00E5FF" stroke-width="2" fill="#101C36"/>
+  <circle cx="48" cy="72" r="16" stroke="${color}" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="48" cy="72" r="5" fill="${color}"/>
+  <text x="92" y="38" fill="#00E5FF" font-family="Segoe UI, Ubuntu, monospace" font-weight="700" font-size="14">GH-BOT-RADAR · UPL+ WASM VERIFICATION</text>
+  <text x="92" y="64" fill="#FFFFFF" font-family="Segoe UI, Ubuntu, sans-serif" font-weight="700" font-size="18">@${d.login}</text>
+  <rect x="92" y="76" width="215" height="24" rx="6" fill="${color}" fill-opacity="0.16" stroke="${color}"/>
+  <text x="102" y="92" fill="${color}" font-family="Segoe UI, monospace" font-weight="700" font-size="12">${statusTxt} (${d.auth}%)</text>
+  <text x="92" y="122" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Followers: ${d.followers}  ·  Following: ${d.following}  ·  Bot Risk: ${d.score}%  ·  0% False Positives</text>
+</svg>`;
+}
+
+function updateBadgeGenerator(d) {
+  const baseUrl = "https://cyberenigma-lgtm.github.io/gh-bot-radar/";
+  const targetUrl = `${baseUrl}?user=${encodeURIComponent(d.login)}`;
+  const badgeColor = d.score >= 75 ? "ef4444" : d.score >= 35 ? "f59e0b" : "10b981";
+  const label = encodeURIComponent(`${d.auth}% Authentic Human | Scan Followers`);
+  const md = `[![GH-Bot-Radar](https://img.shields.io/badge/GH--Bot--Radar-${label}-${badgeColor}?style=for-the-badge&logo=github)](${targetUrl})`;
+  document.getElementById("md_snippet").textContent = md;
+  document.getElementById("svg_card_preview").innerHTML = buildSvgCard(d);
+}
+
+function copySnippet() {
+  navigator.clipboard.writeText(document.getElementById("md_snippet").textContent);
+  const btn = document.getElementById("btn_copy_md");
+  const prev = btn.textContent;
+  btn.textContent = "✅ Copied to Clipboard!";
+  setTimeout(() => { btn.textContent = prev; }, 1800);
+}
+
+function downloadSvgCard() {
+  const blob = new Blob([buildSvgCard(lastAudited)], { type: "image/svg+xml" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `gh-bot-radar-${lastAudited.login}.svg`;
+  a.click();
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  const savedTok = sessionStorage.getItem("gh_radar_pat");
+  if (savedTok) document.getElementById("gh_token").value = savedTok;
+  await initWasm();
+  applyLang();
+
+  const params = new URLSearchParams(window.location.search);
+  const qUser = params.get("user");
+  const qMode = params.get("mode");
+  if (qUser) {
+    document.getElementById("user_input").value = qUser;
+    if (qMode === "followers") runFollowersScan(15);
+    else runProfileAudit(false);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,8 +1,6 @@
 name: Deploy GH-Bot-Radar Web UI to GitHub Pages
 
 on:
-  push:
-    branches: [ "main" ]
   workflow_dispatch:
 
 permissions:

@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GH-Bot-Radar v1.1 — Zero-False-Positive GitHub Anti-Bot & 5-Day Engine (UPL+ WASM)</title>
-  <meta name="description" content="Client-side WebAssembly GitHub anti-bot & follow-farming radar with 0% false positives, 5-day behavioral watchlist DB, and embeddable profile badges." />
+  <title>GH-Bot-Radar · Zero-False-Positive GitHub Anti-Bot & 5-Day Engine</title>
+  <meta name="description" content="Instant client-side WebAssembly GitHub anti-bot & follow-farming radar with 0% false positives, 5-day behavioral quarantine DB, and embeddable profile badges." />
   <link rel="icon" href="assets/logo_gh_bot_radar.jpg" />
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #0e1526;
-      --panel-2: #131d33;
-      --border: #1e2d4d;
+      --bg: #050811;
+      --bg-glow: #0d172e;
+      --panel: rgba(13, 20, 38, 0.88);
+      --panel-2: #121d36;
+      --border: #1e2f54;
       --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.14);
       --green: #10b981;
       --amber: #f59e0b;
       --red: #ef4444;
@@ -21,102 +23,141 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, monospace;
-      background: radial-gradient(circle at 50% 0%, #101c36 0%, var(--bg) 65%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(900px 420px at 50% -80px, rgba(0, 229, 255, 0.14), transparent 70%),
+        radial-gradient(700px 360px at 85% 15%, rgba(16, 185, 129, 0.08), transparent 70%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
     }
     a { color: var(--cyan); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 24px 18px 64px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px 18px 64px; }
 
-    /* Top bar */
+    /* Top Nav */
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .brand img { width: 54px; height: 54px; border-radius: 12px; border: 1px solid var(--border); }
-    .brand h1 { font-size: 1.35rem; letter-spacing: 0.5px; color: #fff; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 48px; height: 48px; border-radius: 11px; border: 1px solid var(--border); object-fit: cover; }
+    .brand h1 { font-size: 1.25rem; letter-spacing: 0.6px; color: #fff; font-weight: 800; }
     .brand h1 span { color: var(--cyan); }
-    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
     .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pill {
-      font-size: 0.75rem; padding: 5px 10px; border-radius: 999px;
-      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      font-size: 0.74rem; padding: 5px 11px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted); backdrop-filter: blur(8px);
     }
-    .pill.ok { border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+    .pill.ok { border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
     .lang-btn {
-      cursor: pointer; background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--cyan); padding: 5px 12px; border-radius: 999px; font-weight: 600; font-size: 0.78rem;
+      cursor: pointer; background: var(--panel-2); color: #fff;
+      border: 1px solid var(--cyan); padding: 5px 13px; border-radius: 999px; font-weight: 700; font-size: 0.76rem;
     }
 
-    /* Search Command Panel */
+    /* Hero Strip */
+    .hero {
+      display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 20px; align-items: center;
+      background: linear-gradient(135deg, rgba(14,22,43,0.95) 0%, rgba(8,13,26,0.95) 100%);
+      border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    @media (max-width: 840px) { .hero { grid-template-columns: 1fr; } }
+    .hero-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+      color: var(--cyan); background: var(--cyan-soft); border: 1px solid rgba(0,229,255,0.35);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .hero h2 { font-size: 1.65rem; line-height: 1.2; color: #fff; margin-bottom: 8px; }
+    .hero p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .hero-features { display: flex; flex-wrap: wrap; gap: 8px; }
+    .feat-chip {
+      font-size: 0.76rem; padding: 5px 10px; border-radius: 8px;
+      background: #070c18; border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .hero-banner-wrap {
+      border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0, 229, 255, 0.08);
+    }
+    .hero-banner-wrap img { width: 100%; display: block; object-fit: cover; }
+
+    /* Cards & Controls */
     .card {
-      background: rgba(14, 21, 38, 0.92); border: 1px solid var(--border);
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(10px);
       border-radius: 14px; padding: 20px; margin-bottom: 20px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
     .search-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .input {
-      flex: 1 1 240px; background: #070b14; border: 1px solid var(--border);
-      color: #fff; padding: 11px 14px; border-radius: 9px; font-size: 0.95rem; outline: none;
+      flex: 1 1 250px; background: #060a14; border: 1px solid var(--border);
+      color: #fff; padding: 12px 15px; border-radius: 10px; font-size: 0.96rem; outline: none;
     }
-    .input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,229,255,0.18); }
+    .input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,229,255,0.16); }
     .btn {
-      cursor: pointer; border: 1px solid transparent; padding: 11px 16px; border-radius: 9px;
-      font-weight: 600; font-size: 0.88rem; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; border: 1px solid transparent; padding: 11px 16px; border-radius: 10px;
+      font-weight: 700; font-size: 0.86rem; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn-primary { background: var(--cyan); color: #041019; }
-    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary { background: linear-gradient(135deg, #00e5ff, #06b6d4); color: #03131d; }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .btn-secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
     .btn-secondary:hover { border-color: var(--cyan); }
-    .btn-amber { background: rgba(245,158,11,0.15); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
-    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 7px; }
+    .btn-amber { background: rgba(245,158,11,0.14); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+    .btn-sm { padding: 6px 11px; font-size: 0.77rem; border-radius: 8px; }
 
-    .token-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.8rem; color: var(--muted); }
+    .quick-presets { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .preset-btn {
+      cursor: pointer; background: #080e1c; color: #cbd5e1; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; transition: border-color 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--cyan); color: #fff; }
+    .token-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.78rem; color: var(--muted); padding-top: 12px; border-top: 1px dashed rgba(30,47,84,0.8); }
     .token-bar input { flex: 1 1 220px; padding: 7px 11px; font-size: 0.8rem; }
 
     /* Radar Loader */
     .radar-loader {
-      display: none; align-items: center; gap: 14px; padding: 14px; margin-bottom: 18px;
-      background: rgba(0, 229, 255, 0.06); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 10px;
+      display: none; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 18px;
+      background: rgba(0, 229, 255, 0.07); border: 1px solid rgba(0, 229, 255, 0.35); border-radius: 12px;
     }
     .radar-circle {
-      width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--cyan);
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--cyan);
       position: relative; overflow: hidden; flex-shrink: 0;
     }
     .radar-circle::after {
       content: ""; position: absolute; inset: 0;
-      background: conic-gradient(from 0deg, transparent 65%, rgba(0,229,255,0.75) 100%);
-      animation: spin 1.1s linear infinite;
+      background: conic-gradient(from 0deg, transparent 60%, rgba(0,229,255,0.85) 100%);
+      animation: spin 1s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Audit Result Card */
+    /* Audit Result */
     .result-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px; }
     .user-box { display: flex; align-items: center; gap: 14px; }
-    .user-box img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--cyan); }
-    .badge {
-      padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.4px;
-    }
+    .user-box img { width: 62px; height: 62px; border-radius: 50%; border: 2px solid var(--cyan); }
+    .badge { padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.4px; }
     .b-human { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
     .b-watch { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
     .b-bot   { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.5); }
 
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .metric { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .metric .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
-    .metric .val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; color: #fff; }
+    .gauge-wrap { margin-bottom: 14px; }
+    .gauge-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+    .gauge-track { height: 10px; background: #060a14; border-radius: 99px; border: 1px solid var(--border); overflow: hidden; }
+    .gauge-fill { height: 100%; transition: width 0.4s ease; }
+
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .metric { background: #070b15; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .metric .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric .val { font-size: 1.25rem; font-weight: 800; margin-top: 3px; color: #fff; }
     .evidence {
-      background: #080e1c; border-left: 3px solid var(--cyan); padding: 10px 14px;
+      background: #080f1f; border-left: 3px solid var(--cyan); padding: 11px 14px;
       border-radius: 6px; font-size: 0.86rem; color: #cbd5e1;
     }
 
     /* Followers Grid */
+    .summary-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #060a14; margin: 12px 0; border: 1px solid var(--border); }
     .followers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 12px; margin-top: 14px; }
-    .f-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 13px; display: flex; flex-direction: column; gap: 8px; }
+    .f-card { background: #070b15; border: 1px solid var(--border); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 8px; }
     .f-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .f-user { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 0.92rem; }
     .f-user img { width: 32px; height: 32px; border-radius: 50%; }
@@ -125,14 +166,14 @@
     /* Profile Badge Generator */
     .code-box {
       background: #050811; border: 1px solid var(--border); border-radius: 8px;
-      padding: 11px 13px; font-family: monospace; font-size: 0.8rem; color: #a5f3fc;
-      overflow-x: auto; white-space: nowrap; margin: 8px 0 12px;
+      padding: 11px 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; color: #a5f3fc; overflow-x: auto; white-space: nowrap; margin: 8px 0 12px;
     }
 
-    /* 5-Day Watchlist Table */
+    /* Watchlist Table */
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 12px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
     .prog-wrap { width: 110px; background: #060a12; border-radius: 99px; height: 7px; overflow: hidden; border: 1px solid var(--border); display: inline-block; vertical-align: middle; margin-right: 6px; }
     .prog-bar { height: 100%; background: var(--cyan); }
     .footer { text-align: center; margin-top: 36px; font-size: 0.8rem; color: var(--muted); }
@@ -140,30 +181,58 @@
 </head>
 <body>
   <div class="container">
-    <!-- TOP HEADER -->
+    <!-- TOP NAV -->
     <header class="topbar">
       <div class="brand">
         <img src="assets/logo_gh_bot_radar.jpg" alt="GH-Bot-Radar Logo" />
         <div>
-          <h1>GH-BOT-<span>RADAR</span> <small style="font-size:0.75rem;color:var(--muted)">v1.1</small></h1>
-          <p id="t_subtitle">Zero-False-Positive GitHub Anti-Bot & 5-Day Behavioral Engine (UPL+ WebAssembly)</p>
+          <h1>GH-BOT-<span>RADAR</span> <small style="font-size:0.72rem;color:var(--cyan);font-weight:600">v1.1 WASM</small></h1>
+          <p id="t_subtitle">Zero-False-Positive GitHub Anti-Bot & 5-Day Behavioral Engine</p>
         </div>
       </div>
       <div class="pills">
-        <span class="pill ok" id="wasm_status">⚡ UPL+ WASM Core: Loading...</span>
+        <span class="pill ok" id="wasm_status">⚡ UPL+ WASM: Loading...</span>
         <span class="pill" id="rate_pill">API Quota: --/60</span>
+        <a class="pill" href="https://github.com/cyberenigma-lgtm/gh-bot-radar/releases/latest" target="_blank" rel="noopener">⬇️ CLI Releases (.exe / Linux)</a>
         <a class="pill" href="https://github.com/cyberenigma-lgtm/gh-bot-radar" target="_blank" rel="noopener">⭐ GitHub Repo</a>
-        <button class="lang-btn" id="lang_toggle" onclick="toggleLang()">🇪🇸 ES / 🇬🇧 EN</button>
+        <button class="lang-btn" onclick="toggleLang()">🇪🇸 ES / 🇬🇧 EN</button>
       </div>
     </header>
 
-    <!-- COMMAND PANEL -->
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div>
+        <span class="hero-tag" id="t_hero_tag">100% Client-Side · Zero Server Cost · WebAssembly</span>
+        <h2 id="t_hero_title">Detect Follow-Farming &amp; Bot Swarms Without Punishing Real Developers</h2>
+        <p id="t_hero_desc">
+          Audit any GitHub account or scan your followers directly in your browser using our 807-byte UPL+ v2.3.0 WebAssembly engine. Borderline profiles enter a 5-day behavioral quarantine instead of blind false positives.
+        </p>
+        <div class="hero-features">
+          <span class="feat-chip" id="t_f1">✅ 0% Account-Age Penalty</span>
+          <span class="feat-chip" id="t_f2">🏢 Private-Repo Safe (0 repos)</span>
+          <span class="feat-chip" id="t_f3">⏱️ 5-Day Behavioral DB</span>
+          <span class="feat-chip" id="t_f4">🛡️ 1-Click Profile Badge</span>
+        </div>
+      </div>
+      <div class="hero-banner-wrap">
+        <img src="assets/banner_gh_bot_radar.jpg" alt="GH-Bot-Radar Command Radar" />
+      </div>
+    </section>
+
+    <!-- COMMAND SEARCH PANEL -->
     <section class="card">
       <div class="search-grid">
-        <input id="user_input" class="input" type="text" placeholder="GitHub username (e.g. cyberenigma-lgtm, torvalds)..." onkeydown="if(event.key==='Enter') runProfileAudit()" />
+        <input id="user_input" class="input" type="text" placeholder="Enter any GitHub username (e.g. cyberenigma-lgtm, torvalds)..." onkeydown="if(event.key==='Enter') runProfileAudit()" />
         <button class="btn btn-primary" onclick="runProfileAudit()" id="btn_audit">🔍 Audit Profile</button>
-        <button class="btn btn-secondary" onclick="runFollowersScan(15)" id="btn_scan15">👥 Scan My Followers (15)</button>
+        <button class="btn btn-secondary" onclick="runFollowersScan(15)" id="btn_scan15">👥 Scan Followers (15)</button>
         <button class="btn btn-amber" onclick="runProfileAudit(true)" id="btn_watch">⏱️ + Watch 5 Days</button>
+      </div>
+      <div class="quick-presets">
+        <span id="t_try">Try instant live scan:</span>
+        <button class="preset-btn" onclick="quickRun('cyberenigma-lgtm','audit')">@cyberenigma-lgtm</button>
+        <button class="preset-btn" onclick="quickRun('cyberenigma-lgtm','followers')">👥 Scan @cyberenigma-lgtm Followers</button>
+        <button class="preset-btn" onclick="quickRun('torvalds','audit')">@torvalds</button>
+        <button class="preset-btn" onclick="quickRun('xabierlameiro','audit')">@xabierlameiro (Active Coder Shield)</button>
       </div>
       <div class="token-bar">
         <span id="t_token_hint">Optional GitHub Token (stays 100% in your browser memory — raises quota from 60 to 5,000 req/hr):</span>
@@ -183,7 +252,7 @@
     <!-- FOLLOWERS SCAN OUTPUT -->
     <section class="card" id="followers_panel" style="display:none"></section>
 
-    <!-- VIRAL PROFILE BADGE & SVG CARD GENERATOR -->
+    <!-- PROFILE BADGE GENERATOR -->
     <section class="card" id="badge_panel">
       <h3 style="margin-bottom:6px" id="t_badge_title">🛡️ Add Verified Anti-Bot Radar Badge to Your GitHub Profile (README.md)</h3>
       <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px" id="t_badge_desc">
@@ -198,7 +267,7 @@
       </div>
     </section>
 
-    <!-- 5-DAY BEHAVIORAL QUARANTINE MINI-DB -->
+    <!-- 5-DAY WATCHLIST -->
     <section class="card">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
         <div>
@@ -226,7 +295,6 @@
   </div>
 
 <script>
-// Embedded 807-byte UPL+ v2.3.0 WebAssembly Core (exact bit-for-bit parity with gh_bot_radar.c)
 const WASM_B64 = "AGFzbQEAAAABGQJgCX9/f39/f39/fwF/YAd/f39/f39/AX8DAwIAAQctAhF1cGxfc2NvcmVfYWNjb3VudAAAFXVwbF9ldmFsX3dhdGNobGlzdF81ZAABCs0FAvkDAQJ/IAgEQEEADwsgB0UgAEEyTnEgACABTnEgAUHQD0hxBEBBAA8LIAcEQCAJQcsAaiEJQQEhCgsgAUGY9QBOBEBBASEKIAEgAEECbEogAkVyBEAgCUHfAGohCQUgCUHSAGohCQsFIAFB6AdOBEAgAkUgA0VxIAEgAEECbEpxBEAgCUHQAGohCUEBIQoFIANBBU4gBUVxBEAgCUEPaiEJBSABIABBAmxKIANFcQRAIAlBN2ohCQsLCwUgAUH0A04EQCAAQRRIIAJFcSADRXEEQCAJQc4AaiEJQQEhCgUgA0UgAEEZSCABIABBBWxKcnEEQCAJQTJqIQkLCwUgAUH4AE4EQCAAQQNMIANFcSACRXEEQCAJQTRqIQkLCwsLCyAEQQ9OIANFcQRAIAZBCE4gAkUgAEEDTHFyBEAgCUHBAGohCUEBIQoLCyAFQQxOIANFcSAAQQ9IcQRAIAlBN2ohCUEBIQoLIAoEQCACRQRAIAlBFGohCQUgAkH0A04gA0VxIAEgAEECbEpxBEAgCUEUaiEJCwsFIAJB0A9OIABBFEhxIANFcQRAIAlBywBqIQkLCyADQQNOIAdFcSABQZj1AEhxIAVFcQRAIAlBFGshCSAJQQBIBEBBACEJCwsgCUEASARAQQAhCQsgCUHjAEoEQEHjACEJCyAJC88BAQJ/IAQgAWshByAHQQBOBEAgByEIBUEAIAdrIQgLIAdBMk4gCEHQAE5yIAZFcSAFIAJrQQBMcQRAQQIPCyAAQYCjBU4gB0EASnEgBkVxBEAgB0HgBmwgAEHkAG1BFGxOBEBBAg8LCyAAQYCvGkgEQCAGQQVOIAdBCkxxIARBmPUASHEEQEEADwtBAQ8LIAdBD0wgBkEASiAFQQBKcnEgBEGY9QBIcQRAQQAPCyAHQQpMIARB9ANIcSAEQcgBTiADQQNMcUVxBEBBAA8LQQIL";
 
 let wasmExports = null;
@@ -239,7 +307,15 @@ const WL_KEY = "gh_bot_radar_watchlist_v1";
 
 const I18N = {
   en: {
-    subtitle: "Zero-False-Positive GitHub Anti-Bot & 5-Day Behavioral Engine (UPL+ WebAssembly)",
+    subtitle: "Zero-False-Positive GitHub Anti-Bot & 5-Day Behavioral Engine",
+    heroTag: "100% Client-Side · Zero Server Cost · WebAssembly",
+    heroTitle: "Detect Follow-Farming & Bot Swarms Without Punishing Real Developers",
+    heroDesc: "Audit any GitHub account or scan your followers directly in your browser using our 807-byte UPL+ v2.3.0 WebAssembly engine. Borderline profiles enter a 5-day behavioral quarantine instead of blind false positives.",
+    f1: "✅ 0% Account-Age Penalty",
+    f2: "🏢 Private-Repo Safe (0 repos)",
+    f3: "⏱️ 5-Day Behavioral DB",
+    f4: "🛡️ 1-Click Profile Badge",
+    tryLbl: "Try instant live scan:",
     audit: "🔍 Audit Profile",
     scan15: "👥 Scan Followers (15)",
     watch: "⏱️ + Watch 5 Days",
@@ -254,7 +330,15 @@ const I18N = {
     emptyWl: "No accounts currently under 5-day surveillance. Ambiguous accounts (35%–74%) or '+ Watch 5 Days' entries appear here."
   },
   es: {
-    subtitle: "Radar Anti-Bots de GitHub con 0% Falsos Positivos y Vigilancia de 5 Días (UPL+ WebAssembly)",
+    subtitle: "Radar Anti-Bots de GitHub con 0% Falsos Positivos y Vigilancia de 5 Días",
+    heroTag: "100% en tu Navegador · Sin Servidores · WebAssembly",
+    heroTitle: "Detecta Granjas de Follows y Bots Sin Castigar a Programadores Reales",
+    heroDesc: "Audita cualquier cuenta de GitHub o escanea tus seguidores desde el navegador con nuestro núcleo WebAssembly de 807 bytes (UPL+ v2.3.0). Los perfiles dudosos pasan a vigilancia de 5 días para garantizar 0% falsos positivos.",
+    f1: "✅ 0% Penalización por Antigüedad",
+    f2: "🏢 Protege Repos Privados (0 repos)",
+    f3: "⏱️ Base Conductual 5 Días",
+    f4: "🛡️ Insignia para tu Perfil",
+    tryLbl: "Prueba un escaneo en directo:",
     audit: "🔍 Auditar Perfil",
     scan15: "👥 Escanear Seguidores (15)",
     watch: "⏱️ + Vigilar 5 Días",
@@ -273,13 +357,15 @@ const I18N = {
 async function initWasm() {
   try {
     let instance;
-    try {
-      const resp = await fetch("gh_bot_radar.wasm");
-      if (resp.ok) {
-        const buf = await resp.arrayBuffer();
-        ({ instance } = await WebAssembly.instantiate(buf));
-      }
-    } catch (_) {}
+    for (const url of ["gh_bot_radar.wasm", "docs/gh_bot_radar.wasm"]) {
+      try {
+        const resp = await fetch(url);
+        if (resp.ok) {
+          ({ instance } = await WebAssembly.instantiate(await resp.arrayBuffer()));
+          break;
+        }
+      } catch (_) {}
+    }
     if (!instance) {
       const bin = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
       ({ instance } = await WebAssembly.instantiate(bin));
@@ -287,7 +373,7 @@ async function initWasm() {
     wasmExports = instance.exports;
     document.getElementById("wasm_status").textContent = "⚡ UPL+ WASM Core: Ready (807 B)";
   } catch (err) {
-    document.getElementById("wasm_status").textContent = "⚠️ WASM Fallback Error";
+    document.getElementById("wasm_status").textContent = "⚠️ WASM Error";
     console.error(err);
   }
 }
@@ -295,6 +381,14 @@ async function initWasm() {
 function applyLang() {
   const t = I18N[currentLang];
   document.getElementById("t_subtitle").textContent = t.subtitle;
+  document.getElementById("t_hero_tag").textContent = t.heroTag;
+  document.getElementById("t_hero_title").textContent = t.heroTitle;
+  document.getElementById("t_hero_desc").textContent = t.heroDesc;
+  document.getElementById("t_f1").textContent = t.f1;
+  document.getElementById("t_f2").textContent = t.f2;
+  document.getElementById("t_f3").textContent = t.f3;
+  document.getElementById("t_f4").textContent = t.f4;
+  document.getElementById("t_try").textContent = t.tryLbl;
   document.getElementById("btn_audit").textContent = t.audit;
   document.getElementById("btn_scan15").textContent = t.scan15;
   document.getElementById("btn_watch").textContent = t.watch;
@@ -319,6 +413,12 @@ function saveSessionToken() {
   const v = document.getElementById("gh_token").value.trim();
   if (v) sessionStorage.setItem("gh_radar_pat", v);
   else sessionStorage.removeItem("gh_radar_pat");
+}
+
+function quickRun(user, mode) {
+  document.getElementById("user_input").value = user;
+  if (mode === "followers") runFollowersScan(15);
+  else runProfileAudit(false);
 }
 
 async function ghFetch(path) {
@@ -448,6 +548,7 @@ async function runProfileAudit(forceWatch = false) {
     const d = await evaluateUser(val, forceWatch);
     lastAudited = d;
     const ratio = (d.following / Math.max(d.followers, 1)).toFixed(2);
+    const barColor = d.score >= 75 ? "var(--red)" : d.score >= 35 ? "var(--amber)" : "var(--green)";
     const panel = document.getElementById("audit_panel");
     panel.style.display = "block";
     panel.innerHTML = `
@@ -464,11 +565,15 @@ async function runProfileAudit(forceWatch = false) {
           <button class="btn btn-amber btn-sm" onclick="addWatchManual('${d.login}')">⏱️ +5d DB</button>
         </div>
       </div>
+      <div class="gauge-wrap">
+        <div class="gauge-labels"><span>Bot Risk Probability: <b>${d.score}%</b></span><span>Organic Authenticity: <b>${d.auth}%</b></span></div>
+        <div class="gauge-track"><div class="gauge-fill" style="width:${Math.max(4, d.score)}%;background:${barColor}"></div></div>
+      </div>
       <div class="metrics">
         <div class="metric"><div class="lbl">Followers</div><div class="val">${d.followers.toLocaleString()}</div></div>
         <div class="metric"><div class="lbl">Following</div><div class="val">${d.following.toLocaleString()}</div></div>
         <div class="metric"><div class="lbl">Public Repos</div><div class="val">${d.repos.toLocaleString()}</div></div>
-        <div class="metric"><div class="lbl">Code Events (Push/PR)</div><div class="val">${d.codeEvents} <small style="font-size:0.75rem;color:var(--muted)">(${d.distinctRepos} repos)</small></div></div>
+        <div class="metric"><div class="lbl">Code Events (Push/PR)</div><div class="val">${d.codeEvents} <small style="font-size:0.74rem;color:var(--muted)">(${d.distinctRepos} repos)</small></div></div>
         <div class="metric"><div class="lbl">Comments / Follows</div><div class="val">${d.commentEvents} / ${d.followEvents}</div></div>
       </div>
       <div class="evidence"><b>Evidence:</b> ${d.reasons}</div>
@@ -504,21 +609,29 @@ async function runFollowersScan(limit = 15) {
     for (const item of list) {
       idx++;
       setLoader(true, `Auditing follower ${idx}/${list.length}: @${item.login}...`);
-      const r = await evaluateUser(item.login, false);
-      results.push(r);
+      results.push(await evaluateUser(item.login, false));
     }
     const bots = results.filter(x => x.score >= 75).length;
     const watch = results.filter(x => x.score >= 35 && x.score < 75).length;
-    const pct = results.length ? Math.round((bots * 100) / results.length) : 0;
+    const clean = results.length - bots - watch;
+    const total = Math.max(results.length, 1);
+    const pctBots = Math.round((bots * 100) / total);
+    const pctWatch = Math.round((watch * 100) / total);
+    const pctClean = 100 - pctBots - pctWatch;
 
     panel.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
         <h3>👥 Follower Scan Summary for @${target} (${results.length} audited)</h3>
         <div>
-          <span class="badge b-human" style="margin-right:6px">Clean: ${results.length - bots - watch}</span>
+          <span class="badge b-human" style="margin-right:6px">Clean: ${clean}</span>
           <span class="badge b-watch" style="margin-right:6px">5d Watchlist: ${watch}</span>
-          <span class="badge b-bot">Confirmed Bots: ${bots} (${pct}%)</span>
+          <span class="badge b-bot">Confirmed Bots: ${bots} (${pctBots}%)</span>
         </div>
+      </div>
+      <div class="summary-bar" title="Clean ${pctClean}% | Watchlist ${pctWatch}% | Bots ${pctBots}%">
+        <div style="width:${pctClean}%;background:var(--green)"></div>
+        <div style="width:${pctWatch}%;background:var(--amber)"></div>
+        <div style="width:${pctBots}%;background:var(--red)"></div>
       </div>
       <div class="followers-grid">
         ${results.map(r => `
@@ -549,12 +662,8 @@ async function runFollowersScan(limit = 15) {
 function loadWatchlist() {
   try { return JSON.parse(localStorage.getItem(WL_KEY) || "[]"); } catch (_) { return []; }
 }
-function saveWatchlist(arr) {
-  localStorage.setItem(WL_KEY, JSON.stringify(arr));
-}
-function statusName(st) {
-  return st === 2 ? "CONFIRMED_BOT" : st === 0 ? "CLEARED_HUMAN" : "QUARANTINE_5D";
-}
+function saveWatchlist(arr) { localStorage.setItem(WL_KEY, JSON.stringify(arr)); }
+function statusName(st) { return st === 2 ? "CONFIRMED_BOT" : st === 0 ? "CLEARED_HUMAN" : "QUARANTINE_5D"; }
 
 function upsertWatchlist(d) {
   const arr = loadWatchlist();
@@ -577,21 +686,10 @@ function upsertWatchlist(d) {
     r.status = st;
   } else {
     arr.push({
-      login: d.login,
-      firstSeen: nowSec,
-      lastCheck: nowSec,
-      checks: 1,
-      t0Followers: d.followers,
-      t0Following: d.following,
-      t0Repos: d.repos,
-      t0Code: d.codeEvents,
-      curFollowers: d.followers,
-      curFollowing: d.following,
-      curRepos: d.repos,
-      curCode: d.codeEvents,
-      initScore: d.score,
-      curScore: d.score,
-      status: 1
+      login: d.login, firstSeen: nowSec, lastCheck: nowSec, checks: 1,
+      t0Followers: d.followers, t0Following: d.following, t0Repos: d.repos, t0Code: d.codeEvents,
+      curFollowers: d.followers, curFollowing: d.following, curRepos: d.repos, curCode: d.codeEvents,
+      initScore: d.score, curScore: d.score, status: 1
     });
   }
   saveWatchlist(arr);
@@ -637,35 +735,20 @@ function renderWatchlist() {
   `;
 }
 
-function removeWatchIdx(idx) {
-  const arr = loadWatchlist();
-  arr.splice(idx, 1);
-  saveWatchlist(arr);
-  renderWatchlist();
-}
-
-function clearWatchlist() {
-  saveWatchlist([]);
-  renderWatchlist();
-}
+function removeWatchIdx(idx) { const arr = loadWatchlist(); arr.splice(idx, 1); saveWatchlist(arr); renderWatchlist(); }
+function clearWatchlist() { saveWatchlist([]); renderWatchlist(); }
 
 async function recheckWatchlist() {
   const arr = loadWatchlist();
   if (!arr.length) return;
   setLoader(true, "Re-checking all 5-day watchlist accounts...");
   try {
-    for (const r of arr) {
-      if (r.status === 1) await evaluateUser(r.login, true);
-    }
+    for (const r of arr) { if (r.status === 1) await evaluateUser(r.login, true); }
     renderWatchlist();
-  } catch (err) {
-    alert(err.message);
-  } finally {
-    setLoader(false);
-  }
+  } catch (err) { alert(err.message); }
+  finally { setLoader(false); }
 }
 
-/* 1:1 Compatible TSV Export/Import with gh-bot-radar.exe */
 function exportWatchlistDb() {
   const arr = loadWatchlist();
   let tsv = "# GH-BOT-RADAR 5-DAY SURVEILLANCE MINI-DB (Web + CLI Compatible)\n";
@@ -706,7 +789,6 @@ function importWatchlistDb(ev) {
   reader.readAsText(file);
 }
 
-/* Profile Badge & Custom SVG Radar Card Generator */
 function buildSvgCard(d) {
   const color = d.score >= 75 ? "#ef4444" : d.score >= 35 ? "#f59e0b" : "#10b981";
   const statusTxt = d.score >= 75 ? "CONFIRMED BOT FARM" : d.score >= 35 ? "5-DAY WATCHLIST" : "VERIFIED ORGANIC HUMAN";
@@ -734,8 +816,7 @@ function updateBadgeGenerator(d) {
 }
 
 function copySnippet() {
-  const txt = document.getElementById("md_snippet").textContent;
-  navigator.clipboard.writeText(txt);
+  navigator.clipboard.writeText(document.getElementById("md_snippet").textContent);
   const btn = document.getElementById("btn_copy_md");
   const prev = btn.textContent;
   btn.textContent = "✅ Copied to Clipboard!";
@@ -743,8 +824,7 @@ function copySnippet() {
 }
 
 function downloadSvgCard() {
-  const svg = buildSvgCard(lastAudited);
-  const blob = new Blob([svg], { type: "image/svg+xml" });
+  const blob = new Blob([buildSvgCard(lastAudited)], { type: "image/svg+xml" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `gh-bot-radar-${lastAudited.login}.svg`;

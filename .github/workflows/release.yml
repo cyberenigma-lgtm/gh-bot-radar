@@ -57,3 +57,4 @@ jobs:
             release_assets/gh-bot-radar-win64.exe
             release_assets/gh-bot-radar-linux-x64
             release_assets/gh_bot_radar.wasm
+
