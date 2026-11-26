@@ -1,0 +1,124 @@
+name: Refresh Verified Telemetry Snapshots (VPN Quota Shield)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */12 * * *'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'snapshots.json'
+      - 'docs/snapshots.json'
+      - 'README.md'
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-snapshots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch live GitHub REST API telemetry via GITHUB_TOKEN
+        env:
+          GH_TOK: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'PY'
+          import json, os, shutil, urllib.request, datetime
+
+          tok = os.environ.get("GH_TOK", "")
+          headers = {
+              "Accept": "application/vnd.github.v3+json",
+              "User-Agent": "GH-Bot-Radar-Snapshot-Action/1.1"
+          }
+          if tok:
+              headers["Authorization"] = f"Bearer {tok}"
+
+          def gh_get(path):
+              req = urllib.request.Request(f"https://api.github.com{path}", headers=headers)
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          def collect_user(login):
+              u = gh_get(f"/users/{login}")
+              try:
+                  evs = gh_get(f"/users/{login}/events/public?per_page=30")
+              except Exception:
+                  evs = []
+              code_ev = comm_ev = fol_ev = 0
+              repos = set()
+              if isinstance(evs, list):
+                  for e in evs:
+                      rn = (e.get("repo") or {}).get("name")
+                      if rn:
+                          repos.add(rn)
+                      tp = e.get("type", "")
+                      if tp in ("PushEvent", "PullRequestEvent", "CreateEvent"):
+                          code_ev += 1
+                      elif tp == "IssueCommentEvent":
+                          comm_ev += 1
+                      elif tp == "FollowEvent":
+                          fol_ev += 1
+              return {
+                  "login": u.get("login", login),
+                  "avatar_url": u.get("avatar_url") or f"https://github.com/{login}.png?size=96",
+                  "html_url": u.get("html_url") or f"https://github.com/{login}",
+                  "followers": int(u.get("followers") or 0),
+                  "following": int(u.get("following") or 0),
+                  "public_repos": int(u.get("public_repos") or 0),
+                  "bio": u.get("bio") or "",
+                  "codeEvents": code_ev,
+                  "commentEvents": comm_ev,
+                  "followEvents": fol_ev,
+                  "distinctRepos": len(repos)
+              }
+
+          users_map = {}
+          for preset in ["cyberenigma-lgtm", "torvalds", "xabierlameiro"]:
+              try:
+                  rec = collect_user(preset)
+                  users_map[rec["login"].lower()] = rec
+              except Exception as ex:
+                  print("Preset skip:", preset, ex)
+
+          fol_list = []
+          try:
+              raw_fols = gh_get("/users/cyberenigma-lgtm/followers?per_page=20")
+              for item in raw_fols:
+                  lg = item.get("login")
+                  if not lg:
+                      continue
+                  fol_list.append(lg)
+                  if lg.lower() not in users_map:
+                      try:
+                          rec = collect_user(lg)
+                          users_map[lg.lower()] = rec
+                      except Exception as ex:
+                          print("Follower skip:", lg, ex)
+          except Exception as ex:
+              print("Followers list error:", ex)
+
+          out = {
+              "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "users": users_map,
+              "followers_lists": {
+                  "cyberenigma-lgtm": fol_list
+              }
+          }
+          with open("snapshots.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, indent=2, ensure_ascii=False)
+          shutil.copyfile("snapshots.json", "docs/snapshots.json")
+          print(f"Saved snapshots.json with {len(users_map)} verified profiles and {len(fol_list)} followers.")
+          PY
+
+      - name: Commit updated snapshots if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshots.json docs/snapshots.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(snapshots): refresh verified GitHub telemetry cache [skip ci]"
+            git push origin HEAD:main
+          fi

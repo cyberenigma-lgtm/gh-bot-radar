@@ -167,8 +167,16 @@
     .code-box {
       background: #050811; border: 1px solid var(--border); border-radius: 8px;
       padding: 11px 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem; color: #a5f3fc; overflow-x: auto; white-space: nowrap; margin: 8px 0 12px;
+      font-size: 0.77rem; color: #a5f3fc; white-space: pre-wrap; word-break: break-all;
+      line-height: 1.5; margin: 8px 0 12px;
     }
+    .rate-banner {
+      background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(0,229,255,0.08));
+      border: 1px solid rgba(245,158,11,0.45); border-radius: 12px; padding: 14px 16px;
+      margin-top: 12px; font-size: 0.84rem; color: #fde68a; display: flex; flex-direction: column; gap: 8px;
+    }
+    .pill.warn { border-color: rgba(245,158,11,0.55); color: #fcd34d; }
+    .pill.err  { border-color: rgba(239,68,68,0.55); color: #fca5a5; }
 
     /* Watchlist Table */
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 12px; }
@@ -236,7 +244,8 @@
       </div>
       <div class="token-bar">
         <span id="t_token_hint">Optional GitHub Token (stays 100% in your browser memory — raises quota from 60 to 5,000 req/hr):</span>
-        <input id="gh_token" class="input" type="password" placeholder="ghp_... (optional, never leaves your browser)" onchange="saveSessionToken()" />
+        <input id="gh_token" class="input" type="password" placeholder="ghp_... (optional, 0 permissions needed)" onchange="saveSessionToken()" />
+        <a class="btn btn-secondary btn-sm" href="https://github.com/settings/tokens/new?description=GH-Bot-Radar%20ReadOnly%20(No%20Scopes%20Needed)" target="_blank" rel="noopener" id="btn_new_tok" title="Generate a free zero-permission token on GitHub for 5,000 requests/hour">🔑 Get Free 5k/hr Token</a>
       </div>
     </section>
 
@@ -258,6 +267,7 @@
       <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px" id="t_badge_desc">
         Let visitors verify your organic authenticity or scan their own followers in 1 click directly from your GitHub profile:
       </p>
+      <div id="pill_badge_preview" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px"></div>
       <div id="svg_card_preview" style="margin-bottom:12px;overflow-x:auto"></div>
       <div style="font-size:0.78rem;color:var(--muted)">Markdown Snippet (README.md):</div>
       <div class="code-box" id="md_snippet"></div>
@@ -299,11 +309,17 @@ const WASM_B64 = "AGFzbQEAAAABGQJgCX9/f39/f39/fwF/YAd/f39/f39/AX8DAwIAAQctAhF1cG
 
 let wasmExports = null;
 let currentLang = (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
-let lastAudited = { login: "cyberenigma-lgtm", score: 0, auth: 100, followers: 33, following: 73, verdict: "VERIFIED_HUMAN" };
+let lastAudited = { login: "cyberenigma-lgtm", score: 0, auth: 100, followers: 34, following: 73, verdict: "VERIFIED_HUMAN" };
+let lastAction = null;
+let rateRemaining = 60;
+let rateLimitMax = 60;
+let rateResetEpoch = 0;
+let snapshotsDb = null;
 
-const VIP_SET = new Set(["torvalds","bjarnestroustrup","antirez","fabpot","sindresorhus","kikobeats","cyberenigma-lgtm"]);
 const SPAM_TERMS = ["follow back","followback","f4f","follow4follow","follow for follow","siga de volta","free followers","spam follow","spamfollow","gain followers","auto follow"];
 const WL_KEY = "gh_bot_radar_watchlist_v1";
+const API_CACHE_KEY = "gh_bot_radar_apicache_v2";
+const CACHE_TTL_MS = 20 * 60 * 1000; // 20 min zero-quota local cache
 
 const I18N = {
   en: {
@@ -411,8 +427,13 @@ function toggleLang() {
 
 function saveSessionToken() {
   const v = document.getElementById("gh_token").value.trim();
-  if (v) sessionStorage.setItem("gh_radar_pat", v);
-  else sessionStorage.removeItem("gh_radar_pat");
+  if (v) {
+    sessionStorage.setItem("gh_radar_pat", v);
+    if (lastAction === "followers") runFollowersScan(15);
+    else if (lastAction === "audit") runProfileAudit(false);
+  } else {
+    sessionStorage.removeItem("gh_radar_pat");
+  }
 }
 
 function quickRun(user, mode) {
@@ -421,21 +442,120 @@ function quickRun(user, mode) {
   else runProfileAudit(false);
 }
 
-async function ghFetch(path) {
+function loadApiCache() {
+  try { return JSON.parse(localStorage.getItem(API_CACHE_KEY) || "{}"); } catch (_) { return {}; }
+}
+function saveApiCache(obj) {
+  try {
+    const keys = Object.keys(obj);
+    if (keys.length > 90) {
+      keys.sort((a, b) => (obj[a].ts || 0) - (obj[b].ts || 0));
+      for (let i = 0; i < keys.length - 75; i++) delete obj[keys[i]];
+    }
+    localStorage.setItem(API_CACHE_KEY, JSON.stringify(obj));
+  } catch (_) {}
+}
+
+async function loadSnapshotsDb() {
+  if (snapshotsDb) return snapshotsDb;
+  for (const url of ["snapshots.json", "docs/snapshots.json"]) {
+    try {
+      const r = await fetch(url, { cache: "no-cache" });
+      if (r.ok) {
+        snapshotsDb = await r.json();
+        return snapshotsDb;
+      }
+    } catch (_) {}
+  }
+  snapshotsDb = { users: {}, followers_lists: {} };
+  return snapshotsDb;
+}
+
+function updateRatePill() {
+  const el = document.getElementById("rate_pill");
+  if (!el) return;
+  let extra = "";
+  if (rateResetEpoch > 0 && rateRemaining <= 5) {
+    const mins = Math.max(1, Math.ceil((rateResetEpoch * 1000 - Date.now()) / 60000));
+    extra = ` · reset ${mins}m`;
+  }
+  el.textContent = `API Quota: ${rateRemaining}/${rateLimitMax}${extra}`;
+  el.className = "pill" + (rateRemaining === 0 ? " err" : rateRemaining <= 12 ? " warn" : "");
+}
+
+function renderQuotaBannerHtml(login) {
+  const mins = rateResetEpoch > 0 ? Math.max(1, Math.ceil((rateResetEpoch * 1000 - Date.now()) / 60000)) : null;
+  if (currentLang === "es") {
+    return `
+      <div class="rate-banner">
+        <div><b>🛡️ Cupo Anónimo de IP / VPN Alcanzado (GitHub HTTP 403${mins ? ` · se reinicia en ~${mins} min` : ""})</b></div>
+        <div style="color:#e2e8f0">
+          Si usas <b>VPN (p. ej. Opera VPN)</b> o red compartida, miles de usuarios comparten la misma IP frente al límite anónimo de 60 consultas/hora de GitHub${login ? ` al consultar <b>@${login}</b>` : ""}.
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <a class="btn btn-primary btn-sm" href="https://github.com/settings/tokens/new?description=GH-Bot-Radar%20ReadOnly%20(0%20Scopes)" target="_blank" rel="noopener">🔑 Crear Token Gratis (0 permisos = 5.000 req/h)</a>
+          <span style="font-size:0.78rem;color:#cbd5e1">Pégalo arriba (o desactiva la VPN un instante) y el escaneo continuará automáticamente.</span>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="rate-banner">
+      <div><b>🛡️ Shared IP / VPN Anonymous Quota Reached (GitHub HTTP 403${mins ? ` · resets in ~${mins} min` : ""})</b></div>
+      <div style="color:#e2e8f0">
+        Browser VPNs (e.g., <b>Opera VPN</b>) share a single exit IP across thousands of users against GitHub's 60 req/hr anonymous cap${login ? ` while querying <b>@${login}</b>` : ""}.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <a class="btn btn-primary btn-sm" href="https://github.com/settings/tokens/new?description=GH-Bot-Radar%20ReadOnly%20(0%20Scopes)" target="_blank" rel="noopener">🔑 Create Free Read-Only Token (0 scopes = 5,000 req/hr)</a>
+        <span style="font-size:0.78rem;color:#cbd5e1">Paste it in the Token box above (or pause VPN) and your scan resumes automatically.</span>
+      </div>
+    </div>`;
+}
+
+async function ghFetchJson(path) {
+  const cache = loadApiCache();
+  const entry = cache[path];
+  const now = Date.now();
+  if (entry && entry.data && (now - entry.ts) < CACHE_TTL_MS) {
+    return { ok: true, status: 200, data: entry.data, source: "cache" };
+  }
+
   const headers = { "Accept": "application/vnd.github.v3+json" };
   const tok = document.getElementById("gh_token").value.trim() || sessionStorage.getItem("gh_radar_pat") || "";
   if (tok) headers["Authorization"] = `Bearer ${tok}`;
-  const res = await fetch(`https://api.github.com${path}`, { headers });
-  const rem = res.headers.get("x-ratelimit-remaining");
-  const lim = res.headers.get("x-ratelimit-limit");
-  if (rem !== null && lim !== null) {
-    document.getElementById("rate_pill").textContent = `API Quota: ${rem}/${lim}`;
+  if (entry && entry.etag) headers["If-None-Match"] = entry.etag;
+
+  try {
+    const res = await fetch(`https://api.github.com${path}`, { headers });
+    const rem = res.headers.get("x-ratelimit-remaining");
+    const lim = res.headers.get("x-ratelimit-limit");
+    const rst = res.headers.get("x-ratelimit-reset");
+    if (rem !== null) rateRemaining = parseInt(rem, 10) || 0;
+    if (lim !== null) rateLimitMax = parseInt(lim, 10) || 60;
+    if (rst !== null) rateResetEpoch = parseInt(rst, 10) || 0;
+    updateRatePill();
+
+    if (res.status === 304 && entry && entry.data) {
+      entry.ts = now;
+      saveApiCache(cache);
+      return { ok: true, status: 200, data: entry.data, source: "etag-304" };
+    }
+    if (res.ok) {
+      const data = await res.json();
+      cache[path] = { ts: now, etag: res.headers.get("etag") || "", data };
+      saveApiCache(cache);
+      return { ok: true, status: res.status, data, source: "live" };
+    }
+    if ((res.status === 403 || res.status === 429) && entry && entry.data) {
+      return { ok: true, status: 200, data: entry.data, source: "stale-cache" };
+    }
+    return { ok: false, status: res.status, data: null, source: "error" };
+  } catch (_) {
+    if (entry && entry.data) return { ok: true, status: 200, data: entry.data, source: "offline-cache" };
+    return { ok: false, status: 0, data: null, source: "network-error" };
   }
-  return res;
 }
 
 function explainReasons(d) {
-  if (d.isVip) return currentLang === "es" ? "Arquitecto / Mantenedor verificado (Whitelist de autoridad)" : "Verified maintainer / architect authority";
   if (!d.bioSpam && d.followers >= 50 && d.followers >= d.following && d.following < 2000) {
     return currentLang === "es" ? "Tracción orgánica saludable (followers >= following)" : "Healthy organic traction (followers >= following)";
   }
@@ -456,76 +576,102 @@ function explainReasons(d) {
     r.push(`${currentLang === "es" ? "Ráfaga multirrepo IssueComment sin código" : "Multi-repo IssueComment burst with 0 Push"} (${d.commentEvents})`);
   }
   if (d.codeEvents >= 3 && !d.bioSpam && d.following < 15000 && d.followEvents === 0 && d.score < 35 && r.length === 0) {
-    r.push(`${currentLang === "es" ? "Código propio activo verificado" : "Verified active code contributions"} (${d.codeEvents} Push/PR)`);
+    r.push(`${currentLang === "es" ? "Código propio activo verificado" : "Verified active code contributions"} (${d.codeEvents} Push/PR${d.distinctRepos ? ` · ${d.distinctRepos} repos` : ""})`);
   }
   if (r.length === 0) r.push(currentLang === "es" ? "Comportamiento humano natural (sin señales de granja)" : "Natural human developer pattern (0 farm signals)");
   return r.join(" | ");
 }
 
-async function evaluateUser(rawLogin, forceWatch = false) {
-  const clean = rawLogin.replace(/^[@+\s]+|\s+$/g, "");
-  const uRes = await ghFetch(`/users/${encodeURIComponent(clean)}`);
-  if (!uRes.ok) {
-    throw new Error(`GitHub API HTTP ${uRes.status} (${uRes.status === 403 ? "Rate limit reached — paste a GITHUB_TOKEN above" : clean})`);
-  }
-  const u = await uRes.json();
-  let evs = [];
-  try {
-    const eRes = await ghFetch(`/users/${encodeURIComponent(clean)}/events/public?per_page=30`);
-    if (eRes.ok) evs = await eRes.json();
-  } catch (_) {}
-
-  let pushEv = 0, prEv = 0, createEv = 0, commentEv = 0, followEv = 0;
-  const repoSet = new Set();
-  if (Array.isArray(evs)) {
-    for (const e of evs) {
-      if (e.repo && e.repo.name) repoSet.add(e.repo.name);
-      if (e.type === "PushEvent") pushEv++;
-      else if (e.type === "PullRequestEvent") prEv++;
-      else if (e.type === "CreateEvent") createEv++;
-      else if (e.type === "IssueCommentEvent") commentEv++;
-      else if (e.type === "FollowEvent") followEv++;
-    }
-  }
-  const codeEvents = pushEv + prEv + createEv;
-  const bioLower = (u.bio || "").toLowerCase();
+function buildScoredRecord(raw, forceWatch, dataSource) {
+  const bioLower = (raw.bio || "").toLowerCase();
   const bioSpam = SPAM_TERMS.some(t => bioLower.includes(t)) ? 1 : 0;
-  const isVip = VIP_SET.has((u.login || clean).toLowerCase()) ? 1 : 0;
-
   const score = wasmExports.upl_score_account(
-    u.followers | 0, u.following | 0, u.public_repos | 0,
-    codeEvents | 0, commentEv | 0, followEv | 0,
-    repoSet.size | 0, bioSpam, isVip
+    raw.followers | 0, raw.following | 0, raw.public_repos | 0,
+    raw.codeEvents | 0, raw.commentEvents | 0, raw.followEvents | 0,
+    raw.distinctRepos | 0, bioSpam, 0
   );
   const auth = 100 - score;
   let verdict = "CLEAN_HUMAN";
-  if (isVip) verdict = "VERIFIED_HUMAN";
-  else if (score >= 75) verdict = "CONFIRMED_BOT";
+  if (score >= 75) verdict = "CONFIRMED_BOT";
   else if (score >= 35) verdict = "QUARANTINE_5D";
+  else if (raw.codeEvents >= 3 || (raw.followers >= 30 && raw.followers >= raw.following)) verdict = "VERIFIED_HUMAN";
 
   const data = {
-    login: u.login || clean,
-    avatar: u.avatar_url,
-    htmlUrl: u.html_url,
-    followers: u.followers || 0,
-    following: u.following || 0,
-    repos: u.public_repos || 0,
-    codeEvents,
-    commentEvents: commentEv,
-    followEvents: followEv,
-    distinctRepos: repoSet.size,
+    login: raw.login,
+    avatar: raw.avatar_url || `https://github.com/${raw.login}.png?size=96`,
+    htmlUrl: raw.html_url || `https://github.com/${raw.login}`,
+    followers: raw.followers || 0,
+    following: raw.following || 0,
+    repos: raw.public_repos || 0,
+    codeEvents: raw.codeEvents || 0,
+    commentEvents: raw.commentEvents || 0,
+    followEvents: raw.followEvents || 0,
+    distinctRepos: raw.distinctRepos || 0,
     bioSpam: !!bioSpam,
-    isVip: !!isVip,
     score,
     auth,
-    verdict
+    verdict,
+    dataSource: dataSource || "live"
   };
   data.reasons = explainReasons(data);
-
-  if (forceWatch || (score >= 35 && score < 75)) {
-    upsertWatchlist(data);
-  }
+  if (forceWatch || (score >= 35 && score < 75)) upsertWatchlist(data);
   return data;
+}
+
+async function evaluateUser(rawLogin, forceWatch = false, batchEconomy = false) {
+  const clean = rawLogin.replace(/^[@+\s]+|\s+$/g, "");
+  const uRes = await ghFetchJson(`/users/${encodeURIComponent(clean)}`);
+
+  if (!uRes.ok) {
+    if (uRes.status === 403 || uRes.status === 429 || uRes.status === 0) {
+      const snap = await loadSnapshotsDb();
+      const sUser = snap && snap.users ? snap.users[clean.toLowerCase()] : null;
+      if (sUser) return buildScoredRecord(sUser, forceWatch, "snapshot");
+      const err = new Error(uRes.status === 403 || uRes.status === 429 ? "RATE_LIMIT" : `HTTP_${uRes.status}`);
+      err.code = "RATE_LIMIT";
+      err.login = clean;
+      throw err;
+    }
+    throw new Error(`GitHub user @${clean} not found (HTTP ${uRes.status})`);
+  }
+
+  const u = uRes.data;
+  const tok = document.getElementById("gh_token").value.trim() || sessionStorage.getItem("gh_radar_pat") || "";
+  const bioLower = (u.bio || "").toLowerCase();
+  const hasSpamBio = SPAM_TERMS.some(t => bioLower.includes(t));
+  const skipEventsForQuota = batchEconomy && !tok && rateRemaining < 35 &&
+    !hasSpamBio && (u.following || 0) < 450 && (u.public_repos || 0) <= 300 &&
+    !((u.public_repos || 0) === 0 && (u.followers || 0) <= 3);
+
+  let pushEv = 0, prEv = 0, createEv = 0, commentEv = 0, followEv = 0;
+  const repoSet = new Set();
+  if (!skipEventsForQuota) {
+    const eRes = await ghFetchJson(`/users/${encodeURIComponent(clean)}/events/public?per_page=30`);
+    if (eRes.ok && Array.isArray(eRes.data)) {
+      for (const e of eRes.data) {
+        if (e.repo && e.repo.name) repoSet.add(e.repo.name);
+        if (e.type === "PushEvent") pushEv++;
+        else if (e.type === "PullRequestEvent") prEv++;
+        else if (e.type === "CreateEvent") createEv++;
+        else if (e.type === "IssueCommentEvent") commentEv++;
+        else if (e.type === "FollowEvent") followEv++;
+      }
+    }
+  }
+
+  return buildScoredRecord({
+    login: u.login || clean,
+    avatar_url: u.avatar_url,
+    html_url: u.html_url,
+    followers: u.followers || 0,
+    following: u.following || 0,
+    public_repos: u.public_repos || 0,
+    bio: u.bio || "",
+    codeEvents: pushEv + prEv + createEv,
+    commentEvents: commentEv,
+    followEvents: followEv,
+    distinctRepos: repoSet.size
+  }, forceWatch, uRes.source);
 }
 
 function verdictBadgeHtml(verdict, score) {
@@ -540,23 +686,37 @@ function setLoader(on, msg) {
   if (msg) document.getElementById("loader_msg").textContent = msg;
 }
 
+function sourceTagHtml(src) {
+  if (src === "snapshot") {
+    return `<span class="pill ok" style="font-size:0.7rem;padding:3px 9px">🛡️ VPN Quota-Shield · GitHub Snapshot</span>`;
+  }
+  if (src === "cache" || src === "etag-304" || src === "stale-cache") {
+    return `<span class="pill" style="font-size:0.7rem;padding:3px 9px">⚡ Local Cache (0 Quota)</span>`;
+  }
+  return `<span class="pill ok" style="font-size:0.7rem;padding:3px 9px">🟢 Live GitHub API</span>`;
+}
+
 async function runProfileAudit(forceWatch = false) {
-  const val = document.getElementById("user_input").value.trim() || "cyberenigma-lgtm";
+  lastAction = "audit";
+  const val = (document.getElementById("user_input").value.trim() || "cyberenigma-lgtm").replace(/^@/, "");
   document.getElementById("user_input").value = val;
-  setLoader(true, `Auditing @${val} via GitHub REST API + UPL+ WebAssembly...`);
+  const panel = document.getElementById("audit_panel");
+  setLoader(true, `Auditing @${val} via GitHub Telemetry + UPL+ WebAssembly...`);
   try {
-    const d = await evaluateUser(val, forceWatch);
+    const d = await evaluateUser(val, forceWatch, false);
     lastAudited = d;
     const ratio = (d.following / Math.max(d.followers, 1)).toFixed(2);
     const barColor = d.score >= 75 ? "var(--red)" : d.score >= 35 ? "var(--amber)" : "var(--green)";
-    const panel = document.getElementById("audit_panel");
     panel.style.display = "block";
     panel.innerHTML = `
       <div class="result-header">
         <div class="user-box">
           <img src="${d.avatar}" alt="${d.login}" />
           <div>
-            <h2 style="font-size:1.25rem"><a href="${d.htmlUrl}" target="_blank" rel="noopener">@${d.login}</a></h2>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+              <h2 style="font-size:1.25rem"><a href="${d.htmlUrl}" target="_blank" rel="noopener">@${d.login}</a></h2>
+              ${sourceTagHtml(d.dataSource)}
+            </div>
             <div style="font-size:0.82rem;color:var(--muted)">Authenticity Index: <b style="color:#fff">${d.auth}%</b> &bull; Follow/Follower Ratio: <b>${ratio}x</b></div>
           </div>
         </div>
@@ -582,7 +742,12 @@ async function runProfileAudit(forceWatch = false) {
     renderWatchlist();
     history.replaceState(null, "", `?user=${encodeURIComponent(d.login)}`);
   } catch (err) {
-    alert(err.message);
+    panel.style.display = "block";
+    if (err && err.code === "RATE_LIMIT") {
+      panel.innerHTML = renderQuotaBannerHtml(val);
+    } else {
+      panel.innerHTML = `<div class="rate-banner" style="border-color:rgba(239,68,68,0.5);color:#fca5a5"><b>⚠️ ${err.message}</b></div>`;
+    }
   } finally {
     setLoader(false);
   }
@@ -594,6 +759,7 @@ async function addWatchManual(login) {
 }
 
 async function runFollowersScan(limit = 15) {
+  lastAction = "followers";
   const target = (document.getElementById("user_input").value.trim() || "cyberenigma-lgtm").replace(/^@/, "");
   document.getElementById("user_input").value = target;
   const panel = document.getElementById("followers_panel");
@@ -601,16 +767,48 @@ async function runFollowersScan(limit = 15) {
   panel.innerHTML = `<p style="color:var(--muted)">Fetching followers of @${target}...</p>`;
   setLoader(true, `Fetching up to ${limit} followers of @${target}...`);
   try {
-    const res = await ghFetch(`/users/${encodeURIComponent(target)}/followers?per_page=${limit}`);
-    if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
-    const list = await res.json();
-    const results = [];
-    let idx = 0;
-    for (const item of list) {
-      idx++;
-      setLoader(true, `Auditing follower ${idx}/${list.length}: @${item.login}...`);
-      results.push(await evaluateUser(item.login, false));
+    let logins = [];
+    let usedSnapshotList = false;
+    const res = await ghFetchJson(`/users/${encodeURIComponent(target)}/followers?per_page=${limit}`);
+    if (res.ok && Array.isArray(res.data)) {
+      logins = res.data.map(x => x.login).filter(Boolean);
+    } else if (res.status === 403 || res.status === 429 || res.status === 0) {
+      const snap = await loadSnapshotsDb();
+      const sList = snap && snap.followers_lists ? snap.followers_lists[target.toLowerCase()] : null;
+      if (Array.isArray(sList) && sList.length > 0) {
+        logins = sList.slice(0, limit);
+        usedSnapshotList = true;
+      } else {
+        panel.innerHTML = renderQuotaBannerHtml(target);
+        return;
+      }
+    } else {
+      throw new Error(`GitHub API HTTP ${res.status} for @${target}`);
     }
+
+    const results = [];
+    const pausedLogins = [];
+    let hitQuota = false;
+    for (let idx = 0; idx < logins.length; idx++) {
+      const lg = logins[idx];
+      if (hitQuota) {
+        const snap = await loadSnapshotsDb();
+        const sUser = snap && snap.users ? snap.users[lg.toLowerCase()] : null;
+        if (sUser) results.push(buildScoredRecord(sUser, false, "snapshot"));
+        else pausedLogins.push(lg);
+        continue;
+      }
+      setLoader(true, `Auditing follower ${idx + 1}/${logins.length}: @${lg}...`);
+      try {
+        results.push(await evaluateUser(lg, false, true));
+      } catch (e) {
+        if (e && e.code === "RATE_LIMIT") {
+          hitQuota = true;
+          pausedLogins.push(lg);
+        }
+      }
+    }
+
     const bots = results.filter(x => x.score >= 75).length;
     const watch = results.filter(x => x.score >= 35 && x.score < 75).length;
     const clean = results.length - bots - watch;
@@ -621,7 +819,10 @@ async function runFollowersScan(limit = 15) {
 
     panel.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
-        <h3>👥 Follower Scan Summary for @${target} (${results.length} audited)</h3>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+          <h3>👥 Follower Scan Summary for @${target} (${results.length} audited)</h3>
+          ${usedSnapshotList ? sourceTagHtml("snapshot") : ""}
+        </div>
         <div>
           <span class="badge b-human" style="margin-right:6px">Clean: ${clean}</span>
           <span class="badge b-watch" style="margin-right:6px">5d Watchlist: ${watch}</span>
@@ -648,11 +849,24 @@ async function runFollowersScan(limit = 15) {
             <div><button class="btn btn-secondary btn-sm" onclick="addWatchManual('${r.login}')">⏱️ + Watch 5d</button></div>
           </div>
         `).join("")}
+        ${pausedLogins.map(lg => `
+          <div class="f-card" style="opacity:0.82;border-style:dashed">
+            <div class="f-top">
+              <div class="f-user">
+                <img src="https://github.com/${lg}.png?size=64" alt="${lg}" />
+                <a href="https://github.com/${lg}" target="_blank" rel="noopener">@${lg}</a>
+              </div>
+              <span class="badge b-watch">[⏳ Quota Paused]</span>
+            </div>
+            <div class="f-stats">${currentLang === "es" ? "Pendiente de cupo API (añade Token 5k/h arriba)" : "Paused on 60/hr IP cap (paste free Token above)"}</div>
+          </div>
+        `).join("")}
       </div>
+      ${pausedLogins.length ? renderQuotaBannerHtml(target) : ""}
     `;
     renderWatchlist();
   } catch (err) {
-    panel.innerHTML = `<p style="color:var(--red)">Error: ${err.message}</p>`;
+    panel.innerHTML = `<div class="rate-banner" style="border-color:rgba(239,68,68,0.5);color:#fca5a5"><b>Error: ${err.message}</b></div>`;
   } finally {
     setLoader(false);
   }
@@ -743,10 +957,13 @@ async function recheckWatchlist() {
   if (!arr.length) return;
   setLoader(true, "Re-checking all 5-day watchlist accounts...");
   try {
-    for (const r of arr) { if (r.status === 1) await evaluateUser(r.login, true); }
+    for (const r of arr) {
+      if (r.status === 1) {
+        try { await evaluateUser(r.login, true, true); } catch (_) {}
+      }
+    }
     renderWatchlist();
-  } catch (err) { alert(err.message); }
-  finally { setLoader(false); }
+  } finally { setLoader(false); }
 }
 
 function exportWatchlistDb() {
@@ -811,8 +1028,17 @@ function updateBadgeGenerator(d) {
   const targetUrl = `${baseUrl}?user=${encodeURIComponent(d.login)}`;
   const badgeColor = d.score >= 75 ? "ef4444" : d.score >= 35 ? "f59e0b" : "00E5FF";
   const statusStr = d.score >= 75 ? "Bot%20Risk%20Flag" : d.score >= 35 ? "5d%20Watchlist" : "Verified%20Human";
-  const md = `[![GH-Bot-Radar](https://img.shields.io/badge/GH--Bot--Radar-${statusStr}%20%7C%20Scan%20Followers-${badgeColor}?style=plastic&logo=github&logoColor=white&labelColor=4b5056)](${targetUrl}) [![GH-Bot-Radar Repo](https://img.shields.io/badge/Repo-gh--bot--radar-24292e?style=plastic&logo=github&logoColor=00E5FF)](${repoUrl})`;
+  const pillImg1 = `https://img.shields.io/badge/GH--Bot--Radar-${statusStr}%20%7C%20Scan%20Followers-${badgeColor}?style=plastic&logo=github&logoColor=white&labelColor=4b5056`;
+  const pillImg2 = `https://img.shields.io/badge/Repo-gh--bot--radar-24292e?style=plastic&logo=github&logoColor=00E5FF`;
+  const md = `[![GH-Bot-Radar](${pillImg1})](${targetUrl}) [![GH-Bot-Radar Repo](${pillImg2})](${repoUrl})`;
   document.getElementById("md_snippet").textContent = md;
+  const pillBox = document.getElementById("pill_badge_preview");
+  if (pillBox) {
+    pillBox.innerHTML = `
+      <a href="${targetUrl}" target="_blank" rel="noopener"><img src="assets/gh-bot-radar-pill.svg" alt="GH-Bot-Radar Verified Human | Scan Followers" height="38"/></a>
+      <a href="${repoUrl}" target="_blank" rel="noopener"><img src="assets/gh-bot-radar-repo-pill.svg" alt="GH-Bot-Radar Official Repo" height="38"/></a>
+    `;
+  }
   document.getElementById("svg_card_preview").innerHTML = buildSvgCard(d);
 }
 

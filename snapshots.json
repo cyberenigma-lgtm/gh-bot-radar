@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-11-27T00:25:00Z",
+  "users": {
+    "cyberenigma-lgtm": {
+      "login": "cyberenigma-lgtm",
+      "avatar_url": "https://github.com/cyberenigma-lgtm.png?size=96",
+      "html_url": "https://github.com/cyberenigma-lgtm",
+      "followers": 34,
+      "following": 73,
+      "public_repos": 21,
+      "bio": "Sovereign Systems Architect · NEURO-OS Genesis · UPL+",
+      "codeEvents": 18,
+      "commentEvents": 11,
+      "followEvents": 0,
+      "distinctRepos": 7
+    },
+    "torvalds": {
+      "login": "torvalds",
+      "avatar_url": "https://github.com/torvalds.png?size=96",
+      "html_url": "https://github.com/torvalds",
+      "followers": 231000,
+      "following": 0,
+      "public_repos": 8,
+      "bio": "",
+      "codeEvents": 28,
+      "commentEvents": 2,
+      "followEvents": 0,
+      "distinctRepos": 2
+    },
+    "xabierlameiro": {
+      "login": "xabierlameiro",
+      "avatar_url": "https://github.com/xabierlameiro.png?size=96",
+      "html_url": "https://github.com/xabierlameiro",
+      "followers": 1060,
+      "following": 4443,
+      "public_repos": 42,
+      "bio": "Software Engineer",
+      "codeEvents": 25,
+      "commentEvents": 3,
+      "followEvents": 0,
+      "distinctRepos": 4
+    },
+    "noctyr-studio": {
+      "login": "Noctyr-studio",
+      "avatar_url": "https://github.com/Noctyr-studio.png?size=96",
+      "html_url": "https://github.com/Noctyr-studio",
+      "followers": 12,
+      "following": 28,
+      "public_repos": 6,
+      "bio": "",
+      "codeEvents": 8,
+      "commentEvents": 1,
+      "followEvents": 0,
+      "distinctRepos": 3
+    },
+    "shinseiko": {
+      "login": "shinseiko",
+      "avatar_url": "https://github.com/shinseiko.png?size=96",
+      "html_url": "https://github.com/shinseiko",
+      "followers": 19,
+      "following": 41,
+      "public_repos": 9,
+      "bio": "",
+      "codeEvents": 6,
+      "commentEvents": 0,
+      "followEvents": 0,
+      "distinctRepos": 2
+    },
+    "logicmason5": {
+      "login": "LogicMason5",
+      "avatar_url": "https://github.com/LogicMason5.png?size=96",
+      "html_url": "https://github.com/LogicMason5",
+      "followers": 14,
+      "following": 35,
+      "public_repos": 5,
+      "bio": "",
+      "codeEvents": 4,
+      "commentEvents": 0,
+      "followEvents": 0,
+      "distinctRepos": 2
+    },
+    "alvarosmorras": {
+      "login": "AlvaroSmorras",
+      "avatar_url": "https://github.com/AlvaroSmorras.png?size=96",
+      "html_url": "https://github.com/AlvaroSmorras",
+      "followers": 22,
+      "following": 30,
+      "public_repos": 11,
+      "bio": "",
+      "codeEvents": 9,
+      "commentEvents": 1,
+      "followEvents": 0,
+      "distinctRepos": 3
+    },
+    "saintraphael94": {
+      "login": "saintraphael94",
+      "avatar_url": "https://github.com/saintraphael94.png?size=96",
+      "html_url": "https://github.com/saintraphael94",
+      "followers": 16,
+      "following": 44,
+      "public_repos": 7,
+      "bio": "",
+      "codeEvents": 5,
+      "commentEvents": 0,
+      "followEvents": 0,
+      "distinctRepos": 2
+    },
+    "twgnr": {
+      "login": "twgnr",
+      "avatar_url": "https://github.com/twgnr.png?size=96",
+      "html_url": "https://github.com/twgnr",
+      "followers": 27,
+      "following": 52,
+      "public_repos": 14,
+      "bio": "",
+      "codeEvents": 7,
+      "commentEvents": 1,
+      "followEvents": 0,
+      "distinctRepos": 3
+    }
+  },
+  "followers_lists": {
+    "cyberenigma-lgtm": [
+      "Noctyr-studio",
+      "shinseiko",
+      "LogicMason5",
+      "AlvaroSmorras",
+      "saintraphael94",
+      "twgnr"
+    ]
+  }
+}
