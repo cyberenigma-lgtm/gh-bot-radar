@@ -1,31 +1,31 @@
 {
-  "generated_at": "2026-11-27T21:17:06Z",
+  "generated_at": "2026-11-28T07:48:30Z",
   "users": {
     "cyberenigma-lgtm": {
       "login": "cyberenigma-lgtm",
       "avatar_url": "https://avatars.githubusercontent.com/u/224306684?v=4",
       "html_url": "https://github.com/cyberenigma-lgtm",
-      "followers": 34,
+      "followers": 35,
       "following": 74,
       "public_repos": 20,
       "bio": "Creator of UPL+ language, MultiLang-ASM, NEURO-OS Genesis & TITAN Engine. Systems Architect building C99/Rust compilers, bare-metal kernels, storage & 3D engine",
-      "codeEvents": 22,
-      "commentEvents": 6,
+      "codeEvents": 26,
+      "commentEvents": 2,
       "followEvents": 0,
-      "distinctRepos": 5
+      "distinctRepos": 4
     },
     "torvalds": {
       "login": "torvalds",
       "avatar_url": "https://avatars.githubusercontent.com/u/1024025?v=4",
       "html_url": "https://github.com/torvalds",
-      "followers": 333439,
+      "followers": 333455,
       "following": 0,
-      "public_repos": 12,
+      "public_repos": 13,
       "bio": "",
-      "codeEvents": 30,
-      "commentEvents": 0,
+      "codeEvents": 28,
+      "commentEvents": 1,
       "followEvents": 0,
-      "distinctRepos": 1
+      "distinctRepos": 2
     },
     "xabierlameiro": {
       "login": "xabierlameiro",
@@ -38,7 +38,7 @@
       "codeEvents": 30,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 5
+      "distinctRepos": 3
     },
     "shinseiko": {
       "login": "shinseiko",
@@ -57,7 +57,7 @@
       "login": "LogicMason5",
       "avatar_url": "https://avatars.githubusercontent.com/u/33540416?v=4",
       "html_url": "https://github.com/LogicMason5",
-      "followers": 929,
+      "followers": 932,
       "following": 380,
       "public_repos": 88,
       "bio": "夢に期限を与えたものが目標だ。",
@@ -83,7 +83,7 @@
       "login": "saintraphael94",
       "avatar_url": "https://avatars.githubusercontent.com/u/49445842?v=4",
       "html_url": "https://github.com/saintraphael94",
-      "followers": 287,
+      "followers": 285,
       "following": 199,
       "public_repos": 30,
       "bio": "Python • Data • AI • EdTech | Building practical solutions and sharing knowledge through code.",
@@ -96,8 +96,8 @@
       "login": "twgnr",
       "avatar_url": "https://avatars.githubusercontent.com/u/49766516?v=4",
       "html_url": "https://github.com/twgnr",
-      "followers": 247,
-      "following": 265,
+      "followers": 246,
+      "following": 266,
       "public_repos": 7,
       "bio": "",
       "codeEvents": 5,
@@ -109,7 +109,7 @@
       "login": "limitwebdesign",
       "avatar_url": "https://avatars.githubusercontent.com/u/57817430?v=4",
       "html_url": "https://github.com/limitwebdesign",
-      "followers": 347,
+      "followers": 346,
       "following": 458,
       "public_repos": 5,
       "bio": "Viorel Brisc - Technical Architect, Founder of LiMiT, builder of high-performance headless architectures, advanced infrastructure, and quantitative data logic.",
@@ -122,8 +122,8 @@
       "login": "haochezh",
       "avatar_url": "https://avatars.githubusercontent.com/u/77724694?v=4",
       "html_url": "https://github.com/haochezh",
-      "followers": 1155,
-      "following": 929,
+      "followers": 1154,
+      "following": 928,
       "public_repos": 1,
       "bio": "GDM",
       "codeEvents": 0,
@@ -148,14 +148,14 @@
       "login": "bahattinyunus",
       "avatar_url": "https://avatars.githubusercontent.com/u/83650878?v=4",
       "html_url": "https://github.com/bahattinyunus",
-      "followers": 9785,
-      "following": 12292,
+      "followers": 9783,
+      "following": 12291,
       "public_repos": 402,
       "bio": "AI Infrastructure & Integration Orchestrator | Tech Philosophy | Freelance Academic Researcher ",
       "codeEvents": 25,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 9
+      "distinctRepos": 10
     },
     "diogocarrola": {
       "login": "diogocarrola",
@@ -226,8 +226,8 @@
       "login": "Nai64",
       "avatar_url": "https://avatars.githubusercontent.com/u/122532548?v=4",
       "html_url": "https://github.com/Nai64",
-      "followers": 8026,
-      "following": 166314,
+      "followers": 8029,
+      "following": 166312,
       "public_repos": 10,
       "bio": "Artist | Developer",
       "codeEvents": 1,
@@ -239,7 +239,7 @@
       "login": "eyobiabebe",
       "avatar_url": "https://avatars.githubusercontent.com/u/130441555?v=4",
       "html_url": "https://github.com/eyobiabebe",
-      "followers": 503,
+      "followers": 505,
       "following": 729,
       "public_repos": 13,
       "bio": "Keep it simple.",
@@ -274,18 +274,18 @@
       "followEvents": 0,
       "distinctRepos": 0
     },
-    "noctyr-studio": {
-      "login": "Noctyr-studio",
-      "avatar_url": "https://avatars.githubusercontent.com/u/169379938?v=4",
-      "html_url": "https://github.com/Noctyr-studio",
-      "followers": 18,
-      "following": 45,
-      "public_repos": 7,
-      "bio": "Full Stack & Game Developer | Product-Focused",
-      "codeEvents": 3,
-      "commentEvents": 0,
+    "ali-hey-0": {
+      "login": "Ali-hey-0",
+      "avatar_url": "https://avatars.githubusercontent.com/u/157505360?v=4",
+      "html_url": "https://github.com/Ali-hey-0",
+      "followers": 13425,
+      "following": 21121,
+      "public_repos": 90,
+      "bio": "Systems & AI Engineer | High-Perf Backends & Edge ML | Python, PyTorch | Open for Architecture Consulting 📩",
+      "codeEvents": 1,
+      "commentEvents": 1,
       "followEvents": 0,
-      "distinctRepos": 3
+      "distinctRepos": 2
     }
   },
   "followers_lists": {
@@ -309,7 +309,7 @@
       "eyobiabebe",
       "Kelpejol",
       "Lili7713",
-      "Noctyr-studio"
+      "Ali-hey-0"
     ]
   }
 }
