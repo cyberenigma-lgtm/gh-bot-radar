@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-29T07:27:12Z",
+  "generated_at": "2026-11-29T20:30:59Z",
   "users": {
     "cyberenigma-lgtm": {
       "login": "cyberenigma-lgtm",
       "avatar_url": "https://avatars.githubusercontent.com/u/224306684?v=4",
       "html_url": "https://github.com/cyberenigma-lgtm",
-      "followers": 37,
+      "followers": 38,
       "following": 75,
       "public_repos": 20,
       "bio": "Creator of UPL+ language, MultiLang-ASM, NEURO-OS Genesis & TITAN Engine. Systems Architect building C99/Rust compilers, bare-metal kernels, storage & 3D engine",
@@ -18,7 +18,7 @@
       "login": "torvalds",
       "avatar_url": "https://avatars.githubusercontent.com/u/1024025?v=4",
       "html_url": "https://github.com/torvalds",
-      "followers": 333591,
+      "followers": 333697,
       "following": 0,
       "public_repos": 13,
       "bio": "",
@@ -35,23 +35,23 @@
       "following": 4442,
       "public_repos": 67,
       "bio": "Software Architect at hiberus · React, Next.js, TypeScript · Frontend architecture, testing strategy, security and web performance · Galicia, Spain",
-      "codeEvents": 30,
+      "codeEvents": 26,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 1
+      "distinctRepos": 2
     },
     "shinseiko": {
       "login": "shinseiko",
       "avatar_url": "https://avatars.githubusercontent.com/u/219134?v=4",
       "html_url": "https://github.com/shinseiko",
-      "followers": 200,
+      "followers": 201,
       "following": 189,
       "public_repos": 22,
       "bio": "",
       "codeEvents": 2,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 4
+      "distinctRepos": 5
     },
     "logicmason5": {
       "login": "LogicMason5",
@@ -87,17 +87,17 @@
       "following": 199,
       "public_repos": 30,
       "bio": "Python • Data • AI • EdTech | Building practical solutions and sharing knowledge through code.",
-      "codeEvents": 2,
+      "codeEvents": 1,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 2
+      "distinctRepos": 1
     },
     "twgnr": {
       "login": "twgnr",
       "avatar_url": "https://avatars.githubusercontent.com/u/49766516?v=4",
       "html_url": "https://github.com/twgnr",
-      "followers": 248,
-      "following": 267,
+      "followers": 249,
+      "following": 269,
       "public_repos": 7,
       "bio": "",
       "codeEvents": 5,
@@ -109,7 +109,7 @@
       "login": "limitwebdesign",
       "avatar_url": "https://avatars.githubusercontent.com/u/57817430?v=4",
       "html_url": "https://github.com/limitwebdesign",
-      "followers": 346,
+      "followers": 347,
       "following": 458,
       "public_repos": 5,
       "bio": "Viorel Brisc - Technical Architect, Founder of LiMiT, builder of high-performance headless architectures, advanced infrastructure, and quantitative data logic.",
@@ -122,7 +122,7 @@
       "login": "baharjenabzade",
       "avatar_url": "https://avatars.githubusercontent.com/u/59084458?v=4",
       "html_url": "https://github.com/baharjenabzade",
-      "followers": 100,
+      "followers": 111,
       "following": 216,
       "public_repos": 31,
       "bio": "Computer Science graduate\r\nAI Enthusiast\r\nNLP | XAI | Fuzzy-Logic | Edge-Computing | Personalized FL | ",
@@ -161,14 +161,14 @@
       "login": "bahattinyunus",
       "avatar_url": "https://avatars.githubusercontent.com/u/83650878?v=4",
       "html_url": "https://github.com/bahattinyunus",
-      "followers": 9798,
-      "following": 12334,
-      "public_repos": 403,
+      "followers": 9794,
+      "following": 11952,
+      "public_repos": 404,
       "bio": "AI Infrastructure & Integration Orchestrator | Tech Philosophy | Freelance Academic Researcher ",
-      "codeEvents": 25,
+      "codeEvents": 30,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 16
+      "distinctRepos": 13
     },
     "diogocarrola": {
       "login": "diogocarrola",
@@ -226,7 +226,7 @@
       "login": "OracleBrain",
       "avatar_url": "https://avatars.githubusercontent.com/u/121432807?v=4",
       "html_url": "https://github.com/OracleBrain",
-      "followers": 15968,
+      "followers": 15967,
       "following": 6644,
       "public_repos": 51,
       "bio": "Hi, I'm Aashis, a software engineer who loves building cool things with code. In addition to coding, I also make YouTube videos, where I focus on tech 👨🏻‍💻",
@@ -239,14 +239,14 @@
       "login": "Nai64",
       "avatar_url": "https://avatars.githubusercontent.com/u/122532548?v=4",
       "html_url": "https://github.com/Nai64",
-      "followers": 8055,
-      "following": 166308,
+      "followers": 8073,
+      "following": 166778,
       "public_repos": 10,
       "bio": "Artist | Developer",
       "codeEvents": 2,
       "commentEvents": 2,
       "followEvents": 0,
-      "distinctRepos": 1
+      "distinctRepos": 2
     },
     "eyobiabebe": {
       "login": "eyobiabebe",
