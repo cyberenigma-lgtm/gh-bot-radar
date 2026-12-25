@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T18:44:50Z",
+  "generated_at": "2026-12-25T05:59:22Z",
   "users": {
     "cyberenigma-lgtm": {
       "login": "cyberenigma-lgtm",
@@ -18,7 +18,7 @@
       "login": "torvalds",
       "avatar_url": "https://avatars.githubusercontent.com/u/1024025?v=4",
       "html_url": "https://github.com/torvalds",
-      "followers": 335381,
+      "followers": 335421,
       "following": 0,
       "public_repos": 13,
       "bio": "",
@@ -35,7 +35,7 @@
       "following": 10,
       "public_repos": 16,
       "bio": "Software Architect at hiberus · React, Next.js, TypeScript · Testing strategy, security and web performance · Galicia, Spain",
-      "codeEvents": 24,
+      "codeEvents": 25,
       "commentEvents": 0,
       "followEvents": 0,
       "distinctRepos": 5
@@ -48,8 +48,8 @@
       "following": 187,
       "public_repos": 24,
       "bio": "",
-      "codeEvents": 6,
-      "commentEvents": 5,
+      "codeEvents": 7,
+      "commentEvents": 4,
       "followEvents": 0,
       "distinctRepos": 4
     },
@@ -58,7 +58,7 @@
       "avatar_url": "https://avatars.githubusercontent.com/u/6965893?v=4",
       "html_url": "https://github.com/seehiong",
       "followers": 16114,
-      "following": 15333,
+      "following": 15332,
       "public_repos": 41,
       "bio": "Always learning, sometimes breaking, forever caffeinated! PyTorch | TensorFlow | LangChain | MLflow | KubeFlow | Neural Networks | Kubernetes",
       "codeEvents": 10,
@@ -70,8 +70,8 @@
       "login": "IDouble",
       "avatar_url": "https://avatars.githubusercontent.com/u/18186995?v=4",
       "html_url": "https://github.com/IDouble",
-      "followers": 63937,
-      "following": 617348,
+      "followers": 63942,
+      "following": 617342,
       "public_repos": 61,
       "bio": "🗽 Be greedy when others are fearful and be fearful when others are greedy ☕️ Full-Stack 🖥💻📱⌚️ Finance, Crypto ⛓ (Blockchain, Smart contracts etc.)",
       "codeEvents": 0,
@@ -83,7 +83,7 @@
       "login": "LogicMason5",
       "avatar_url": "https://avatars.githubusercontent.com/u/33540416?v=4",
       "html_url": "https://github.com/LogicMason5",
-      "followers": 928,
+      "followers": 929,
       "following": 378,
       "public_repos": 88,
       "bio": "夢に期限を与えたものが目標だ。",
@@ -109,8 +109,8 @@
       "login": "standardgalactic",
       "avatar_url": "https://avatars.githubusercontent.com/u/43516554?v=4",
       "html_url": "https://github.com/standardgalactic",
-      "followers": 34733,
-      "following": 1639790,
+      "followers": 34745,
+      "following": 1639783,
       "public_repos": 24875,
       "bio": "𝘏𝘰𝘮𝘦 𝘰𝘧 𝘵𝘩𝘦 𝚂𝚝𝚊𝚗𝚍𝚊𝚛𝚍 𝙶𝚊𝚕𝚊𝚌𝚝𝚒𝚌 𝙰𝚕𝚙𝚑𝚊𝚋𝚎𝚝",
       "codeEvents": 26,
@@ -142,7 +142,7 @@
       "codeEvents": 5,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 25
+      "distinctRepos": 19
     },
     "viorelbrisc": {
       "login": "viorelbrisc",
@@ -155,7 +155,7 @@
       "codeEvents": 30,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 19
+      "distinctRepos": 20
     },
     "baharjenabzade": {
       "login": "baharjenabzade",
@@ -194,14 +194,14 @@
       "codeEvents": 30,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 2
+      "distinctRepos": 3
     },
     "bahattinyunus": {
       "login": "bahattinyunus",
       "avatar_url": "https://avatars.githubusercontent.com/u/83650878?v=4",
       "html_url": "https://github.com/bahattinyunus",
-      "followers": 10034,
-      "following": 13485,
+      "followers": 10039,
+      "following": 13484,
       "public_repos": 456,
       "bio": "AI Infrastructure & Integration Orchestrator | Tech Philosophy | Freelance Academic Researcher ",
       "codeEvents": 30,
@@ -226,7 +226,7 @@
       "login": "onyx766",
       "avatar_url": "https://avatars.githubusercontent.com/u/97839749?v=4",
       "html_url": "https://github.com/onyx766",
-      "followers": 1546,
+      "followers": 1550,
       "following": 3868,
       "public_repos": 30,
       "bio": "Just trying to build a better version of myself.",
@@ -282,10 +282,10 @@
       "following": 6637,
       "public_repos": 52,
       "bio": "Hi, I'm Aashis, a software engineer who loves building cool things with code. In addition to coding, I also make YouTube videos, where I focus on tech 👨🏻‍💻",
-      "codeEvents": 0,
+      "codeEvents": 1,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 0
+      "distinctRepos": 1
     },
     "nai64": {
       "login": "Nai64",
