@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T19:57:33Z",
+  "generated_at": "2026-12-30T06:25:56Z",
   "users": {
     "cyberenigma-lgtm": {
       "login": "cyberenigma-lgtm",
@@ -9,7 +9,7 @@
       "following": 77,
       "public_repos": 22,
       "bio": "Creator of UPL+ language, MultiLang-ASM, NEURO-OS Genesis & TITAN Engine. Systems Architect building C99/Rust compilers, bare-metal kernels, storage & 3D engine",
-      "codeEvents": 26,
+      "codeEvents": 27,
       "commentEvents": 0,
       "followEvents": 0,
       "distinctRepos": 5
@@ -18,7 +18,7 @@
       "login": "torvalds",
       "avatar_url": "https://avatars.githubusercontent.com/u/1024025?v=4",
       "html_url": "https://github.com/torvalds",
-      "followers": 336157,
+      "followers": 336194,
       "following": 0,
       "public_repos": 13,
       "bio": "",
@@ -38,7 +38,7 @@
       "codeEvents": 26,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 5
+      "distinctRepos": 7
     },
     "shinseiko": {
       "login": "shinseiko",
@@ -48,7 +48,7 @@
       "following": 187,
       "public_repos": 24,
       "bio": "",
-      "codeEvents": 11,
+      "codeEvents": 12,
       "commentEvents": 4,
       "followEvents": 0,
       "distinctRepos": 3
@@ -58,7 +58,7 @@
       "avatar_url": "https://avatars.githubusercontent.com/u/18186995?v=4",
       "html_url": "https://github.com/IDouble",
       "followers": 64080,
-      "following": 619472,
+      "following": 619467,
       "public_repos": 61,
       "bio": "🗽 Be greedy when others are fearful and be fearful when others are greedy ☕️ Full-Stack 🖥💻📱⌚️ Finance, Crypto ⛓ (Blockchain, Smart contracts etc.)",
       "codeEvents": 0,
@@ -96,14 +96,14 @@
       "login": "standardgalactic",
       "avatar_url": "https://avatars.githubusercontent.com/u/43516554?v=4",
       "html_url": "https://github.com/standardgalactic",
-      "followers": 35043,
-      "following": 1650437,
+      "followers": 35059,
+      "following": 1650424,
       "public_repos": 24877,
       "bio": "𝘏𝘰𝘮𝘦 𝘰𝘧 𝘵𝘩𝘦 𝚂𝚝𝚊𝚗𝚍𝚊𝚛𝚍 𝙶𝚊𝚕𝚊𝚌𝚝𝚒𝚌 𝙰𝚕𝚙𝚑𝚊𝚋𝚎𝚝",
-      "codeEvents": 22,
+      "codeEvents": 24,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 17
+      "distinctRepos": 15
     },
     "saintraphael94": {
       "login": "saintraphael94",
@@ -122,14 +122,14 @@
       "login": "twgnr",
       "avatar_url": "https://avatars.githubusercontent.com/u/49766516?v=4",
       "html_url": "https://github.com/twgnr",
-      "followers": 270,
-      "following": 300,
+      "followers": 272,
+      "following": 301,
       "public_repos": 9,
       "bio": "",
-      "codeEvents": 3,
+      "codeEvents": 0,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 20
+      "distinctRepos": 30
     },
     "viorelbrisc": {
       "login": "viorelbrisc",
@@ -137,12 +137,12 @@
       "html_url": "https://github.com/viorelbrisc",
       "followers": 352,
       "following": 454,
-      "public_repos": 33,
+      "public_repos": 41,
       "bio": "Viorel Brisc - Technical Architect, Founder of LiMiT, builder of high-performance headless architectures, advanced infrastructure, and quantitative data logic.",
       "codeEvents": 14,
-      "commentEvents": 13,
+      "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 28
+      "distinctRepos": 21
     },
     "baharjenabzade": {
       "login": "baharjenabzade",
@@ -152,10 +152,10 @@
       "following": 270,
       "public_repos": 34,
       "bio": "Computer Science graduate\r\nAI Enthusiast\r\nNLP | XAI | Fuzzy-Logic | Edge-Computing | Personalized FL | ",
-      "codeEvents": 18,
+      "codeEvents": 19,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 14
+      "distinctRepos": 13
     },
     "haochezh": {
       "login": "haochezh",
@@ -187,14 +187,14 @@
       "login": "bahattinyunus",
       "avatar_url": "https://avatars.githubusercontent.com/u/83650878?v=4",
       "html_url": "https://github.com/bahattinyunus",
-      "followers": 10074,
+      "followers": 10079,
       "following": 13782,
       "public_repos": 461,
       "bio": "AI Infrastructure & Integration Orchestrator | Tech Philosophy | Freelance Academic Researcher ",
       "codeEvents": 30,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 30
+      "distinctRepos": 29
     },
     "diogocarrola": {
       "login": "diogocarrola",
@@ -213,7 +213,7 @@
       "login": "onyx766",
       "avatar_url": "https://avatars.githubusercontent.com/u/97839749?v=4",
       "html_url": "https://github.com/onyx766",
-      "followers": 1553,
+      "followers": 1555,
       "following": 3867,
       "public_repos": 30,
       "bio": "Just trying to build a better version of myself.",
@@ -265,7 +265,7 @@
       "login": "OracleBrain",
       "avatar_url": "https://avatars.githubusercontent.com/u/121432807?v=4",
       "html_url": "https://github.com/OracleBrain",
-      "followers": 15938,
+      "followers": 15939,
       "following": 6635,
       "public_repos": 52,
       "bio": "Hi, I'm Aashis, a software engineer who loves building cool things with code. In addition to coding, I also make YouTube videos, where I focus on tech 👨🏻‍💻",
@@ -278,20 +278,20 @@
       "login": "Nai64",
       "avatar_url": "https://avatars.githubusercontent.com/u/122532548?v=4",
       "html_url": "https://github.com/Nai64",
-      "followers": 8626,
-      "following": 167555,
+      "followers": 8632,
+      "following": 167553,
       "public_repos": 9,
       "bio": "Developer",
       "codeEvents": 6,
       "commentEvents": 0,
       "followEvents": 0,
-      "distinctRepos": 6
+      "distinctRepos": 5
     },
     "eyobiabebe": {
       "login": "eyobiabebe",
       "avatar_url": "https://avatars.githubusercontent.com/u/130441555?v=4",
       "html_url": "https://github.com/eyobiabebe",
-      "followers": 512,
+      "followers": 513,
       "following": 729,
       "public_repos": 13,
       "bio": "Keep it simple.",
